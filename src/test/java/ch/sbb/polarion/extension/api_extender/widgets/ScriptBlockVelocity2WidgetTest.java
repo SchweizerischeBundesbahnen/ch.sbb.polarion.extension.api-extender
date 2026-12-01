@@ -70,6 +70,13 @@ class ScriptBlockVelocity2WidgetTest {
     }
 
     @Test
+    void withoutPageNoFileIsFound() {
+        String html = render("#parse('lib.vm')", Map.of());
+        assertTrue(html.startsWith("WARNING: "), html);
+        assertTrue(html.contains("lib.vm"), html);
+    }
+
+    @Test
     void toMapCopiesContextEntries() {
         assertEquals(Map.of("a", 1, "b", "two"), ScriptBlockVelocity2Widget.toMap(new VelocityContext(Map.of("a", 1, "b", "two"))));
     }

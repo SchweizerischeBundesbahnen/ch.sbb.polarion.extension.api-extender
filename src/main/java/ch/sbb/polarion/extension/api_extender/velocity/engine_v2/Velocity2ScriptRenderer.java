@@ -16,11 +16,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Renders a script with the embedded Velocity 2 engine, inside the class loader of {@link BundleJarsPrioritizingRunnable}.
  * <p>
- * The engine has no file or class path resource loader, so {@code #parse} and {@code #include} cannot read files.
+ * The engine has no file or class path resource loader. {@code #parse} and {@code #include} read only the files of {@link #PARAM_RESOURCES}.
  * Introspection is not restricted, the same as in the Polarion Script - Block widget.
  */
 public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
@@ -38,6 +39,11 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
      */
     public static final String PARAM_SCRIPTS = "scripts";
 
+    /**
+     * Optional. A {@link UnaryOperator} from a file name of {@code #parse} or {@code #include} to the file content, {@code null} if the file does not exist.
+     */
+    public static final String PARAM_RESOURCES = "resources";
+
     public static final String RESULT_HTML = "html";
     public static final String RESULT_ERROR = "error";
     /**
@@ -54,12 +60,14 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
      * The engine must initialize on the first {@link #run(Map)}, not when the class initializes.
      */
     private static final class EngineHolder {
+        private static final Velocity2ResourceLoader RESOURCE_LOADER = new Velocity2ResourceLoader();
         private static final VelocityEngine ENGINE = createEngine();
 
         private static VelocityEngine createEngine() {
             VelocityEngine engine = new VelocityEngine();
-            engine.setProperty(RuntimeConstants.RESOURCE_LOADERS, "string");
+            engine.setProperty(RuntimeConstants.RESOURCE_LOADERS, "string,polarion");
             engine.setProperty("resource.loader.string.class", StringResourceLoader.class.getName());
+            engine.setProperty("resource.loader.polarion." + RuntimeConstants.RESOURCE_LOADER_INSTANCE, RESOURCE_LOADER);
             // Scripts come from page authors. The default uberspector gives them reflection, class loaders and System.
             engine.setProperty(RuntimeConstants.UBERSPECT_CLASSNAME, SecureUberspector.class.getName());
             // The engine is shared by all users, and inline macros are global by default.
@@ -72,6 +80,12 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> run(Map<String, Object> params) {
+        UnaryOperator<String> resources = (UnaryOperator<String>) params.get(PARAM_RESOURCES);
+        return EngineHolder.RESOURCE_LOADER.withResources(resources, () -> render(params));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> render(Map<String, Object> params) {
         String logTag = (String) params.get(PARAM_LOG_TAG);
         Supplier<Map<String, Object>> variables = (Supplier<Map<String, Object>>) params.get(PARAM_VARIABLES);
         VelocityContext context = new VelocityContext(new HashMap<>(variables.get()));

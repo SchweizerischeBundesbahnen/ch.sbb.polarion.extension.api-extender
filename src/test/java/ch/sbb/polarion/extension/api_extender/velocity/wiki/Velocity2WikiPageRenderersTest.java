@@ -7,6 +7,7 @@ import com.polarion.alm.wiki.IWikiService;
 import com.polarion.platform.core.IPlatform;
 import com.polarion.platform.core.PlatformContext;
 import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.web.XWikiEngineContext;
 import org.apache.velocity.VelocityContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockedStatic;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,6 +75,17 @@ class Velocity2WikiPageRenderersTest {
     void regionBecomesVelocityReference() {
         String extracted = extract.render("a {velocityV2}x{velocityV2}.txt", null, null, context);
         assertTrue(extracted.matches("a \\$\\{velocityV2Output\\.get\\('velocitytwo[a-z0-9]+'\\)}\\.txt"), extracted);
+    }
+
+    @Test
+    void regionParsesWebappFile() {
+        XWikiEngineContext engineContext = mock(XWikiEngineContext.class);
+        when(engineContext.getResourceAsStream("/templates/lib.vm"))
+                .thenReturn(new ByteArrayInputStream("#macro(badge $v)[$v]#end".getBytes(StandardCharsets.UTF_8)));
+        context.setEngineContext(engineContext);
+
+        String extracted = extract.render("{velocityV2}#parse('/templates/lib.vm')#badge('x'){velocityV2}", null, null, context);
+        assertEquals("[x]", velocity14(extracted));
     }
 
     @Test

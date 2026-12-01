@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -63,6 +65,68 @@ class Velocity2ScriptRendererTest {
     void cannotParseFiles() {
         Map<String, Object> result = render("#parse('META-INF/MANIFEST.MF')", Map.of());
         assertNotNull(result.get(Velocity2ScriptRenderer.RESULT_ERROR));
+    }
+
+    private Map<String, Object> renderWithFiles(Object script, Map<String, String> files) {
+        Supplier<Map<String, Object>> supplier = Map::of;
+        UnaryOperator<String> resources = files::get;
+        return renderer.run(Map.of(
+                script instanceof List<?> ? Velocity2ScriptRenderer.PARAM_SCRIPTS : Velocity2ScriptRenderer.PARAM_SCRIPT, script,
+                Velocity2ScriptRenderer.PARAM_LOG_TAG, "test",
+                Velocity2ScriptRenderer.PARAM_VARIABLES, supplier,
+                Velocity2ScriptRenderer.PARAM_RESOURCES, resources));
+    }
+
+    @Test
+    void parseSharesVariablesAndMacros() {
+        Map<String, String> files = Map.of("lib.vm", "#macro(badge $v)[$v]#end#set($fromFile = 'f')$fromCaller");
+        Map<String, Object> result = renderWithFiles("#set($fromCaller = 'c')#parse('lib.vm') #badge($fromFile)", files);
+        assertEquals("c [f]", result.get(Velocity2ScriptRenderer.RESULT_HTML), String.valueOf(result));
+    }
+
+    @Test
+    void parsedMacrosStayAvailableInLaterScriptsOfSharedContext() {
+        Map<String, String> files = Map.of("lib.vm", "#macro(badge $v)[$v]#end");
+        Map<String, Object> result = renderWithFiles(List.of("#parse('lib.vm')", "#badge('x')"), files);
+        assertEquals(List.of("", "[x]"), result.get(Velocity2ScriptRenderer.RESULT_HTMLS), String.valueOf(result));
+    }
+
+    @Test
+    void includeGivesRawText() {
+        Map<String, Object> result = renderWithFiles("#include('raw.txt')", Map.of("raw.txt", "#set($x = 1)$x"));
+        assertEquals("#set($x = 1)$x", result.get(Velocity2ScriptRenderer.RESULT_HTML), String.valueOf(result));
+    }
+
+    @Test
+    void missingFileGivesError() {
+        Map<String, Object> result = renderWithFiles("#parse('missing.vm')", Map.of());
+        assertTrue(String.valueOf(result.get(Velocity2ScriptRenderer.RESULT_ERROR)).contains("missing.vm"), String.valueOf(result));
+    }
+
+    @Test
+    void readsEachFileOnceAndDoesNotCacheAcrossRenderings() {
+        AtomicInteger reads = new AtomicInteger();
+        Map<String, String> first = Map.of("lib.vm", "one");
+        Supplier<Map<String, Object>> supplier = Map::of;
+        UnaryOperator<String> counting = name -> {
+            reads.incrementAndGet();
+            return first.get(name);
+        };
+        Map<String, Object> result = renderer.run(Map.of(
+                Velocity2ScriptRenderer.PARAM_SCRIPT, "#parse('lib.vm')#parse('lib.vm')",
+                Velocity2ScriptRenderer.PARAM_LOG_TAG, "test",
+                Velocity2ScriptRenderer.PARAM_VARIABLES, supplier,
+                Velocity2ScriptRenderer.PARAM_RESOURCES, counting));
+        assertEquals("oneone", result.get(Velocity2ScriptRenderer.RESULT_HTML), String.valueOf(result));
+        assertEquals(1, reads.get());
+
+        assertEquals("two", renderWithFiles("#parse('lib.vm')", Map.of("lib.vm", "two")).get(Velocity2ScriptRenderer.RESULT_HTML));
+    }
+
+    @Test
+    void parsedMacroDoesNotLeakIntoOtherRenderings() {
+        renderWithFiles("#parse('lib.vm')", Map.of("lib.vm", "#macro(leak)x#end"));
+        assertEquals("#leak()", html("#leak()", Map.of()));
     }
 
     @Test

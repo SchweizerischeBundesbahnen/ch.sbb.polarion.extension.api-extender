@@ -1,11 +1,14 @@
 package ch.sbb.polarion.extension.api_extender.velocity.tools_v3;
 
+import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity2SvnScripts;
 import ch.sbb.polarion.extension.generic.util.BundleJarsPrioritizingRunnable;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 
 /**
  * Gives Velocity scripts access to Velocity Tools 3, for example {@code $velocityToolsV3.date.format('yyyy-MM-dd', $date.date)}.
@@ -33,17 +36,30 @@ public class VelocityToolsV3 {
         if (REQUEST_SCOPED_TOOLS.contains(name)) {
             return createTool(name);
         }
-        return sharedTools.computeIfAbsent(name, VelocityToolsV3::createTool);
+        return sharedTools.computeIfAbsent(name, this::createTool);
     }
 
     public @NotNull Set<String> getNames() {
         return TOOL_NAMES;
     }
 
-    private static Object createTool(@NotNull String name) {
+    /**
+     * A tool cannot see the page which calls it, so {@code render} reads only the scripts of the repository root, at HEAD.
+     *
+     * @return the files of {@code #parse} and {@code #include} in the {@code render} tool
+     */
+    protected @NotNull UnaryOperator<String> renderResources() {
+        return new Velocity2SvnScripts(null, null);
+    }
+
+    private Object createTool(@NotNull String name) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(VelocityToolsV3Factory.PARAM_TOOL, name);
+        if (VelocityToolsV3Factory.RENDER_TOOL.equals(name)) {
+            params.put(VelocityToolsV3Factory.PARAM_RESOURCES, renderResources());
+        }
         // Without rethrow, generic logs the full stack trace. Velocity would only log the reflection wrapper.
-        Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(
-                VelocityToolsV3Factory.class, Map.of(VelocityToolsV3Factory.PARAM_TOOL, name), false);
+        Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(VelocityToolsV3Factory.class, params, false);
         if (result.get(BundleJarsPrioritizingRunnable.ERROR_KEY) instanceof Throwable error) {
             throw new IllegalStateException("Cannot create Velocity Tools 3 tool '" + name + "'", error);
         }

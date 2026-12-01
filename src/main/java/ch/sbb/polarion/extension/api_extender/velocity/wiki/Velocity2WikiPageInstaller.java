@@ -83,8 +83,15 @@ public final class Velocity2WikiPageInstaller {
         }
     }
 
+    /**
+     * @return the servlet context of the wiki web application, or {@code null} before {@link #start(ServletContext)}
+     */
+    public static synchronized @Nullable ServletContext wikiServletContext() {
+        return servletContext != null ? servletContext.getContext(WIKI_CONTEXT_PATH) : null;
+    }
+
     private static synchronized @Nullable DefaultXWikiRenderingEngine findEngine() {
-        ServletContext wikiContext = servletContext != null ? servletContext.getContext(WIKI_CONTEXT_PATH) : null;
+        ServletContext wikiContext = wikiServletContext();
         if (wikiContext != null && wikiContext.getAttribute(XWIKI_ATTRIBUTE) instanceof XWiki xwiki
                 && xwiki.getRenderingEngine() instanceof DefaultXWikiRenderingEngine engine) {
             return engine;

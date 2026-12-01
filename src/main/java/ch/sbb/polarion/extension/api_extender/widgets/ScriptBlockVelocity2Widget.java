@@ -2,6 +2,7 @@ package ch.sbb.polarion.extension.api_extender.widgets;
 
 import ch.sbb.polarion.extension.api_extender.velocity.engine_v2.Velocity2ScriptRenderer;
 import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity14Context;
+import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity2SvnScripts;
 import ch.sbb.polarion.extension.generic.util.BundleJarsPrioritizingRunnable;
 import com.polarion.alm.server.api.model.rp.widget.impl.RichPageRenderingContextImpl;
 import com.polarion.alm.shared.api.SharedContext;
@@ -81,7 +82,13 @@ public class ScriptBlockVelocity2Widget extends RichPageWidget {
         Map<String, Object> variables = toMap(renderingContext.createVelocityContext());
         UnaryOperator<String> warningRenderer = message -> renderingContext.renderWarning(
                 renderingContext.sharedContext().localization().getString("richpages.widget.scriptWidget.exception", message));
-        return render(renderingContext.createHtmlFragmentBuilder(), script, createLogTag(renderingContext), variables, warningRenderer);
+        UnaryOperator<String> resources = Velocity2SvnScripts.of(renderingContext.object(), renderingContext.sharedContext());
+        return render(renderingContext.createHtmlFragmentBuilder(), script, createLogTag(renderingContext), variables, warningRenderer, resources);
+    }
+
+    static @NotNull String render(@NotNull HtmlFragmentBuilder builder, @NotNull String script, @NotNull String logTag,
+                                  @NotNull Map<String, Object> variables, @NotNull UnaryOperator<String> warningRenderer) {
+        return render(builder, script, logTag, variables, warningRenderer, name -> null);
     }
 
     /**
@@ -89,22 +96,24 @@ public class ScriptBlockVelocity2Widget extends RichPageWidget {
      * because it references Velocity v1.4 types, which are not on the test class path.
      */
     static @NotNull String render(@NotNull HtmlFragmentBuilder builder, @NotNull String script, @NotNull String logTag,
-                                  @NotNull Map<String, Object> variables, @NotNull UnaryOperator<String> warningRenderer) {
+                                  @NotNull Map<String, Object> variables, @NotNull UnaryOperator<String> warningRenderer,
+                                  @NotNull UnaryOperator<String> resources) {
         // Polarion renderers called from the script, for example render().htmlFor(), write to the implicit builder target.
         RendererBase.executeWithImplicitBuilderTarget(builder.target(), () -> {
-            builder.html(evaluate(script, logTag, variables, warningRenderer));
+            builder.html(evaluate(script, logTag, variables, warningRenderer, resources));
             return null;
         });
         return builder.toString();
     }
 
-    private static @NotNull String evaluate(@NotNull String script, @NotNull String logTag,
-                                            @NotNull Map<String, Object> variables, @NotNull UnaryOperator<String> warningRenderer) {
+    private static @NotNull String evaluate(@NotNull String script, @NotNull String logTag, @NotNull Map<String, Object> variables,
+                                            @NotNull UnaryOperator<String> warningRenderer, @NotNull UnaryOperator<String> resources) {
         Supplier<Map<String, Object>> variablesSupplier = () -> variables;
         Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(Velocity2ScriptRenderer.class, Map.of(
                 Velocity2ScriptRenderer.PARAM_SCRIPT, script,
                 Velocity2ScriptRenderer.PARAM_LOG_TAG, logTag,
-                Velocity2ScriptRenderer.PARAM_VARIABLES, variablesSupplier));
+                Velocity2ScriptRenderer.PARAM_VARIABLES, variablesSupplier,
+                Velocity2ScriptRenderer.PARAM_RESOURCES, resources));
 
         if (result.get(Velocity2ScriptRenderer.RESULT_HTML) instanceof String html) {
             return html;

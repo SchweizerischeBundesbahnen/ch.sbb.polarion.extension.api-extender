@@ -57,7 +57,9 @@ public final class Velocity2QueryHook implements BiFunction<Object, String, Stri
             return query;
         }
         Velocity2WikiBlocks blocks = Velocity2WikiBlocks.extract(query);
-        List<Velocity2WikiScripts.Result> results = Velocity2WikiScripts.renderResults(blocks.getScripts(), variablesOf(renderer), LOG_TAG);
+        Object renderingContext = renderingContextOf(renderer);
+        List<Velocity2WikiScripts.Result> results = Velocity2WikiScripts.renderResults(blocks.getScripts(), variablesOf(renderingContext), LOG_TAG,
+                Velocity2SvnScripts.ofRenderingContext(renderingContext));
 
         String source = blocks.getSource();
         for (int i = 0; i < results.size(); i++) {
@@ -73,11 +75,19 @@ public final class Velocity2QueryHook implements BiFunction<Object, String, Stri
 
     // VelocityQueryRenderer has no getter for its rendering context, so the private field is the only way in.
     @SuppressWarnings("java:S3011")
-    private static @NotNull Map<String, Object> variablesOf(@NotNull Object renderer) {
+    private static @NotNull Object renderingContextOf(@NotNull Object renderer) {
         try {
             Field field = renderer.getClass().getDeclaredField(RENDERING_CONTEXT_FIELD);
             field.setAccessible(true);
-            Object renderingContext = field.get(renderer);
+            return field.get(renderer);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            logger.error("Cannot read the rendering context of the widget query renderer", e);
+            throw new UserFriendlyRuntimeException(ERROR_PREFIX + "cannot read the variables of the widget query", e);
+        }
+    }
+
+    private static @NotNull Map<String, Object> variablesOf(@NotNull Object renderingContext) {
+        try {
             return Velocity14Context.toMap(renderingContext.getClass().getMethod(CONTEXT_FACTORY_METHOD).invoke(renderingContext));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             logger.error("Cannot read the Velocity v1.4 context of the widget query renderer", e);
