@@ -135,8 +135,7 @@ public final class Velocity2SvnScripts implements Function<String, String> {
             return null;
         }
         try {
-            ILocation location = platform.get().lookupService(IProjectService.class).getProject(projectId).getLocation();
-            return location != null ? location.append(SCRIPTS_FOLDER) : null;
+            return platform.get().lookupService(IProjectService.class).getProject(projectId).getLocation().append(SCRIPTS_FOLDER);
         } catch (RuntimeException e) {
             logger.warn("Cannot find the Velocity scripts folder of project " + projectId, e);
             return null;

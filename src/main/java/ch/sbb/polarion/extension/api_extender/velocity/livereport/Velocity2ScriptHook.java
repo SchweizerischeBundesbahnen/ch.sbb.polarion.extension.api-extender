@@ -92,8 +92,8 @@ public final class Velocity2ScriptHook implements BiFunction<Object, String, Str
             field.setAccessible(true);
             return Velocity2SvnScripts.ofRenderingContext(field.get(renderer));
         } catch (NoSuchFieldException e) {
-            Object testRecord = Velocity14Context.get(velocityContext, TEST_RECORD_VARIABLE);
-            return Velocity2SvnScripts.of(testRecord instanceof TestRecord record ? record.testRun() : null, null);
+            Object value = Velocity14Context.get(velocityContext, TEST_RECORD_VARIABLE);
+            return Velocity2SvnScripts.of(value instanceof TestRecord testRecord ? testRecord.testRun() : null, null);
         } catch (ReflectiveOperationException | RuntimeException e) {
             logger.warn("Cannot find the page of the LiveReport script, #parse and #include read only the scripts of the repository root", e);
             return Velocity2SvnScripts.ofRenderingContext(null);

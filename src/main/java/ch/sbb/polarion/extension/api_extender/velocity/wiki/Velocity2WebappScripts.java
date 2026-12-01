@@ -19,6 +19,9 @@ import java.util.function.Function;
  */
 public final class Velocity2WebappScripts implements Function<String, String> {
 
+    // ServletContext resource paths always start with "/", on every platform.
+    private static final String ROOT = "/";
+
     private final @NotNull Function<String, InputStream> files;
 
     Velocity2WebappScripts(@NotNull XWikiEngineContext engineContext) {
@@ -56,7 +59,7 @@ public final class Velocity2WebappScripts implements Function<String, String> {
         if (name == null || name.isBlank() || List.of(name.split("[/\\\\]")).contains("..")) {
             return null;
         }
-        String path = name.startsWith("/") ? name : "/" + name;
+        String path = name.startsWith(ROOT) ? name : ROOT + name;
         try (InputStream stream = files.apply(path)) {
             return stream != null ? new String(stream.readAllBytes(), StandardCharsets.UTF_8) : null;
         } catch (IOException e) {
