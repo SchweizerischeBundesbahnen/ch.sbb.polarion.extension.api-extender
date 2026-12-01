@@ -3,6 +3,7 @@ package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.render.XWikiRenderer;
 import jakarta.servlet.ServletContext;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class Velocity2WikiPageInstallerTest {
+
+    @BeforeAll
+    static void installXWikiFacades() {
+        XWikiTestSupport.installLoggerFacade();
+    }
 
     private final XWikiRenderer velocity = mock(XWikiRenderer.class);
     private final XWikiRenderer wiki = mock(XWikiRenderer.class);
