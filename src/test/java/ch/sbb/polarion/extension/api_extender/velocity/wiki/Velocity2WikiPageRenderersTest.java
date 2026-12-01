@@ -81,7 +81,7 @@ class Velocity2WikiPageRenderersTest {
     void regionParsesWebappFile() {
         XWikiEngineContext engineContext = mock(XWikiEngineContext.class);
         when(engineContext.getResourceAsStream("/templates/lib.vm"))
-                .thenAnswer(invocation -> new ByteArrayInputStream("#macro(badge $v)[$v]#end".getBytes(StandardCharsets.UTF_8)));
+                .thenReturn(new ByteArrayInputStream("#macro(badge $v)[$v]#end".getBytes(StandardCharsets.UTF_8)));
         context.setEngineContext(engineContext);
 
         String extracted = extract.render("{velocityV2}#parse('/templates/lib.vm')#badge('x'){velocityV2}", null, null, context);
