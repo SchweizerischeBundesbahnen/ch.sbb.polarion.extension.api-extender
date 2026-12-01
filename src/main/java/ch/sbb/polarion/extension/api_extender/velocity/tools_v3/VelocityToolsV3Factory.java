@@ -13,8 +13,8 @@ import org.apache.velocity.tools.generic.SafeConfig;
 
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Creates Velocity Tools 3 instances inside the class loader of {@link BundleJarsPrioritizingRunnable},
@@ -24,7 +24,7 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
 
     public static final String PARAM_TOOL = "tool";
     /**
-     * Optional, for the {@code render} tool: a {@link Function} from a {@code #parse} or {@code #include} file name to its content.
+     * Optional, for the {@code render} tool: a {@link UnaryOperator} from a {@code #parse} or {@code #include} file name to its content.
      */
     public static final String PARAM_RESOURCES = "resources";
     public static final String RESULT_TOOL = "tool";
@@ -62,7 +62,7 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
             throw new IllegalArgumentException("Unknown Velocity Tools 3 tool: " + name);
         }
         SafeConfig tool = RENDER_TOOL.equals(name)
-                ? new SandboxedRenderTool((Function<String, String>) params.get(PARAM_RESOURCES))
+                ? new SandboxedRenderTool((UnaryOperator<String>) params.get(PARAM_RESOURCES))
                 : supplier.get();
         tool.configure(Map.of());
         return Map.of(RESULT_TOOL, tool);

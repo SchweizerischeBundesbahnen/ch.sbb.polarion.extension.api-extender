@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Renders the {@code {velocityV2}} regions of LiveDocs and Classic Wiki Pages with the embedded Velocity 2 engine.
@@ -119,7 +119,7 @@ public final class Velocity2WikiScripts {
      * @return the HTML of each script, or an error message in its place
      */
     public static @NotNull List<String> render(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag,
-                                               @Nullable Function<String, String> resources) {
+                                               @Nullable UnaryOperator<String> resources) {
         List<String> htmls = new ArrayList<>();
         for (Result result : renderResults(scripts, variables, logTag, resources)) {
             htmls.add(result.isError() ? renderError(result.error()) : result.output());
@@ -130,20 +130,11 @@ public final class Velocity2WikiScripts {
     /**
      * Renders the scripts in order with one shared context.
      *
-     * @return the output or the error message of each script, without HTML around an error
-     */
-    public static @NotNull List<Result> renderResults(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag) {
-        return renderResults(scripts, variables, logTag, null);
-    }
-
-    /**
-     * Renders the scripts in order with one shared context.
-     *
      * @param resources the files of {@code #parse} and {@code #include}, see {@link Velocity2ScriptRenderer#PARAM_RESOURCES}
      * @return the output or the error message of each script, without HTML around an error
      */
     public static @NotNull List<Result> renderResults(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag,
-                                                      @Nullable Function<String, String> resources) {
+                                                      @Nullable UnaryOperator<String> resources) {
         if (scripts.isEmpty()) {
             return List.of();
         }

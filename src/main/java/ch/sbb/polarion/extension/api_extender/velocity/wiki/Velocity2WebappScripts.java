@@ -12,12 +12,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * The files of {@code #parse} and {@code #include} in LiveDocs and Classic Wiki Pages.
  * Like the {@code WebappLoader} of Velocity v1.4 in the wiki, it reads the files of the wiki web application, for example {@code /templates/macros.vm}.
  */
-public final class Velocity2WebappScripts implements Function<String, String> {
+public final class Velocity2WebappScripts implements UnaryOperator<String> {
 
     // ServletContext resource paths always start with "/", on every platform.
     private static final String ROOT = "/";

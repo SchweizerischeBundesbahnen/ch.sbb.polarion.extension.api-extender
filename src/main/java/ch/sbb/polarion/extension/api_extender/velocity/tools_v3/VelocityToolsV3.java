@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Gives Velocity scripts access to Velocity Tools 3, for example {@code $velocityToolsV3.date.format('yyyy-MM-dd', $date.date)}.
@@ -48,7 +48,7 @@ public class VelocityToolsV3 {
      *
      * @return the files of {@code #parse} and {@code #include} in the {@code render} tool
      */
-    protected @NotNull Function<String, String> renderResources() {
+    protected @NotNull UnaryOperator<String> renderResources() {
         return new Velocity2SvnScripts(null, null);
     }
 

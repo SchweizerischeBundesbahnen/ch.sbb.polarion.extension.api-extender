@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,6 +29,18 @@ class Velocity2WebappScriptsTest {
         assertEquals("macros", scripts.apply("/templates/macros.vm"));
         assertEquals("macros", scripts.apply("templates/macros.vm"));
         assertNull(scripts.apply("/templates/missing.vm"));
+    }
+
+    @Test
+    void readErrorFailsWithItsCause() {
+        when(engineContext.getResourceAsStream("/templates/broken.vm")).thenReturn(new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("broken file");
+            }
+        });
+        UncheckedIOException error = assertThrows(UncheckedIOException.class, () -> scripts.apply("templates/broken.vm"));
+        assertEquals("broken file", error.getCause().getMessage());
     }
 
     @Test

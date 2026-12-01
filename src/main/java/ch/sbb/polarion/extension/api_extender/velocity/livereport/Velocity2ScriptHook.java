@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Renders the {@code {velocityV2}} regions of a LiveReport script before Polarion renders the script with Velocity v1.4.
@@ -86,7 +86,7 @@ public final class Velocity2ScriptHook implements BiFunction<Object, String, Str
      */
     // RichPageScriptRenderer has no getter for its rendering context, so the private field is the only way in.
     @SuppressWarnings("java:S3011")
-    static @NotNull Function<String, String> resourcesOf(@NotNull Object renderer, @NotNull Object velocityContext) {
+    static @NotNull UnaryOperator<String> resourcesOf(@NotNull Object renderer, @NotNull Object velocityContext) {
         try {
             Field field = renderer.getClass().getDeclaredField(RENDERING_CONTEXT_FIELD);
             field.setAccessible(true);

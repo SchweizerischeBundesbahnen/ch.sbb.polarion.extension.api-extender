@@ -19,13 +19,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +35,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class Velocity2SvnScriptsTest {
+
+    private static final String FAILING_CONTENT = "<fails>";
+    private static final String GLOBAL_LIB = "/.polarion/pages/scripts/velocity/lib.vm";
 
     private final Map<String, String> files = new HashMap<>();
     private final List<String> readLocations = new ArrayList<>();
@@ -50,7 +55,11 @@ class Velocity2SvnScriptsTest {
         });
         when(connection.getContent(any())).thenAnswer(invocation -> {
             ILocation location = invocation.getArgument(0);
-            return new ByteArrayInputStream(files.get(location.getLocationPath()).getBytes(StandardCharsets.UTF_8));
+            String content = files.get(location.getLocationPath());
+            if (FAILING_CONTENT.equals(content)) {
+                throw new IOException("broken file");
+            }
+            return content != null ? new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)) : null;
         });
         IRepositoryService repositoryService = mock(IRepositoryService.class);
         when(repositoryService.getReadOnlyConnection(anyString())).thenReturn(connection);
@@ -120,6 +129,31 @@ class Velocity2SvnScriptsTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void readErrorFailsWithItsCause() throws Exception {
+        files.put(GLOBAL_LIB, FAILING_CONTENT);
+        Velocity2SvnScripts scripts = scripts(null, null);
+        IllegalStateException error = assertThrows(IllegalStateException.class, () -> scripts.apply("lib.vm"));
+        assertInstanceOf(IOException.class, error.getCause());
+
+        when(securityService.doAsSystemUser(any(PrivilegedExceptionAction.class))).thenThrow(new PrivilegedActionException(new IOException("denied")));
+        error = assertThrows(IllegalStateException.class, () -> scripts.apply("lib.vm"));
+        assertEquals("denied", error.getCause().getMessage());
+    }
+
+    @Test
+    void unknownProjectReadsGlobalFiles() {
+        files.put(GLOBAL_LIB, "global");
+        assertEquals("global", scripts("unknown", null).apply("lib.vm"));
+    }
+
+    @Test
+    void fileWithoutContentIsNotFound() {
+        files.put(GLOBAL_LIB, null);
+        assertNull(scripts(null, null).apply("lib.vm"));
+    }
+
+    @Test
     void takesProjectAndRevisionOfPage() {
         SharedContext context = mock(SharedContext.class);
         when(context.baselineRevision()).thenReturn("50");
@@ -141,6 +175,8 @@ class Velocity2SvnScriptsTest {
         Velocity2SvnScripts scripts = Velocity2SvnScripts.ofRenderingContext(new FakeRenderingContext(page("elibrary", null), mock(SharedContext.class)));
         assertEquals("elibrary", scripts.getProjectId());
 
+        assertNull(Velocity2SvnScripts.ofRenderingContext(new FakeRenderingContext(null, mock(SharedContext.class))).getProjectId());
+        assertNull(Velocity2SvnScripts.ofRenderingContext(new FakeRenderingContext(page("elibrary", null), null)).getProjectId());
         assertNull(Velocity2SvnScripts.ofRenderingContext(new Object()).getProjectId());
         assertNull(Velocity2SvnScripts.ofRenderingContext(null).getProjectId());
     }
@@ -148,7 +184,7 @@ class Velocity2SvnScriptsTest {
     @Test
     void scriptHookTakesPageOfRichPageRenderer() {
         FakeRenderingContext renderingContext = new FakeRenderingContext(page("elibrary", "9"), mock(SharedContext.class));
-        Function<String, String> resources = Velocity2ScriptHook.resourcesOf(new FakeRichPageScriptRenderer(renderingContext), new FakeVelocityContext());
+        UnaryOperator<String> resources = Velocity2ScriptHook.resourcesOf(new FakeRichPageScriptRenderer(renderingContext), new FakeVelocityContext());
         Velocity2SvnScripts scripts = assertInstanceOf(Velocity2SvnScripts.class, resources);
         assertEquals("elibrary", scripts.getProjectId());
         assertEquals("9", scripts.getRevision());

@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,7 +69,7 @@ class Velocity2ScriptRendererTest {
 
     private Map<String, Object> renderWithFiles(Object script, Map<String, String> files) {
         Supplier<Map<String, Object>> supplier = Map::of;
-        Function<String, String> resources = files::get;
+        UnaryOperator<String> resources = files::get;
         return renderer.run(Map.of(
                 script instanceof List<?> ? Velocity2ScriptRenderer.PARAM_SCRIPTS : Velocity2ScriptRenderer.PARAM_SCRIPT, script,
                 Velocity2ScriptRenderer.PARAM_LOG_TAG, "test",
@@ -108,7 +108,7 @@ class Velocity2ScriptRendererTest {
         AtomicInteger reads = new AtomicInteger();
         Map<String, String> first = Map.of("lib.vm", "one");
         Supplier<Map<String, Object>> supplier = Map::of;
-        Function<String, String> counting = name -> {
+        UnaryOperator<String> counting = name -> {
             reads.incrementAndGet();
             return first.get(name);
         };

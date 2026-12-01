@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.StringWriter;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Renders a template string with the embedded Velocity 2 engine.
@@ -31,7 +31,7 @@ public class SandboxedRenderTool extends SafeConfig {
     private static final Velocity2ResourceLoader RESOURCE_LOADER = new Velocity2ResourceLoader();
     private static final VelocityEngine ENGINE = createEngine();
 
-    private final @Nullable Function<String, String> resources;
+    private final @Nullable UnaryOperator<String> resources;
 
     public SandboxedRenderTool() {
         this(null);
@@ -40,7 +40,7 @@ public class SandboxedRenderTool extends SafeConfig {
     /**
      * @param resources the content of a {@code #parse} or {@code #include} file by its name, {@code null} if the file does not exist
      */
-    public SandboxedRenderTool(@Nullable Function<String, String> resources) {
+    public SandboxedRenderTool(@Nullable UnaryOperator<String> resources) {
         this.resources = resources;
     }
 

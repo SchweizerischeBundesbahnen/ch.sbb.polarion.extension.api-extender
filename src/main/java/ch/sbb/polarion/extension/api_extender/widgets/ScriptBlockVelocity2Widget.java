@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -83,7 +82,7 @@ public class ScriptBlockVelocity2Widget extends RichPageWidget {
         Map<String, Object> variables = toMap(renderingContext.createVelocityContext());
         UnaryOperator<String> warningRenderer = message -> renderingContext.renderWarning(
                 renderingContext.sharedContext().localization().getString("richpages.widget.scriptWidget.exception", message));
-        Function<String, String> resources = Velocity2SvnScripts.of(renderingContext.object(), renderingContext.sharedContext());
+        UnaryOperator<String> resources = Velocity2SvnScripts.of(renderingContext.object(), renderingContext.sharedContext());
         return render(renderingContext.createHtmlFragmentBuilder(), script, createLogTag(renderingContext), variables, warningRenderer, resources);
     }
 
@@ -98,7 +97,7 @@ public class ScriptBlockVelocity2Widget extends RichPageWidget {
      */
     static @NotNull String render(@NotNull HtmlFragmentBuilder builder, @NotNull String script, @NotNull String logTag,
                                   @NotNull Map<String, Object> variables, @NotNull UnaryOperator<String> warningRenderer,
-                                  @NotNull Function<String, String> resources) {
+                                  @NotNull UnaryOperator<String> resources) {
         // Polarion renderers called from the script, for example render().htmlFor(), write to the implicit builder target.
         RendererBase.executeWithImplicitBuilderTarget(builder.target(), () -> {
             builder.html(evaluate(script, logTag, variables, warningRenderer, resources));
@@ -108,7 +107,7 @@ public class ScriptBlockVelocity2Widget extends RichPageWidget {
     }
 
     private static @NotNull String evaluate(@NotNull String script, @NotNull String logTag, @NotNull Map<String, Object> variables,
-                                            @NotNull UnaryOperator<String> warningRenderer, @NotNull Function<String, String> resources) {
+                                            @NotNull UnaryOperator<String> warningRenderer, @NotNull UnaryOperator<String> resources) {
         Supplier<Map<String, Object>> variablesSupplier = () -> variables;
         Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(Velocity2ScriptRenderer.class, Map.of(
                 Velocity2ScriptRenderer.PARAM_SCRIPT, script,

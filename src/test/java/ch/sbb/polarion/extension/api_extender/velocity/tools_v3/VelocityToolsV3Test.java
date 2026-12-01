@@ -24,7 +24,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -213,7 +213,7 @@ class VelocityToolsV3Test {
     private static SandboxedRenderTool renderToolWith(Map<String, String> files) {
         VelocityToolsV3 tools = new VelocityToolsV3() {
             @Override
-            protected @NotNull Function<String, String> renderResources() {
+            protected @NotNull UnaryOperator<String> renderResources() {
                 return files::get;
             }
         };
@@ -228,6 +228,14 @@ class VelocityToolsV3Test {
         assertEquals("[f] [b]", render.eval("#parse('lib.vm')#badge($fromFile) #badge($b)", "b", "b"));
         assertEquals("#set($x = 1)$x", render.eval("#include('raw.txt')"));
         assertNull(render.eval("#parse('missing.vm')"));
+    }
+
+    @Test
+    void renderToolWithoutFilesFindsNoFile() {
+        SandboxedRenderTool render = new SandboxedRenderTool();
+        assertEquals("ok", render.eval("ok"));
+        assertNull(render.eval("#parse('lib.vm')"));
+        assertNull(render.eval("#include('raw.txt')"));
     }
 
     @Test

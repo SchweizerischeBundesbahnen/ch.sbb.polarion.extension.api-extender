@@ -11,18 +11,18 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Gives {@code #parse} and {@code #include} the files of the current rendering.
  * <p>
- * All users share one engine, so each rendering sets its own file source with {@link #withResources(Function, Supplier)}.
+ * All users share one engine, so each rendering sets its own file source with {@link #withResources(UnaryOperator, Supplier)}.
  * Resource caching must stay off: Velocity caches by file name only, and the same name means another file in another project.
  */
 public final class Velocity2ResourceLoader extends ResourceLoader {
 
-    private final ThreadLocal<Function<String, String>> resources = new ThreadLocal<>();
+    private final ThreadLocal<UnaryOperator<String>> resources = new ThreadLocal<>();
 
     @Override
     public void init(ExtProperties configuration) {
@@ -34,8 +34,8 @@ public final class Velocity2ResourceLoader extends ResourceLoader {
      *
      * @param source the content of a file by its name, or {@code null} if the file does not exist
      */
-    public <T> T withResources(@Nullable Function<String, String> source, @NotNull Supplier<T> action) {
-        Function<String, String> previous = resources.get();
+    public <T> T withResources(@Nullable UnaryOperator<String> source, @NotNull Supplier<T> action) {
+        UnaryOperator<String> previous = resources.get();
         resources.set(source != null ? cached(source) : null);
         try {
             return action.get();
@@ -48,7 +48,7 @@ public final class Velocity2ResourceLoader extends ResourceLoader {
         }
     }
 
-    private static @NotNull Function<String, String> cached(@NotNull Function<String, String> source) {
+    private static @NotNull UnaryOperator<String> cached(@NotNull UnaryOperator<String> source) {
         Map<String, String> cache = new HashMap<>();
         return name -> {
             if (!cache.containsKey(name)) {
@@ -60,7 +60,7 @@ public final class Velocity2ResourceLoader extends ResourceLoader {
 
     @Override
     public Reader getResourceReader(String name, String encoding) {
-        Function<String, String> source = resources.get();
+        UnaryOperator<String> source = resources.get();
         String content = source != null && name != null ? source.apply(name) : null;
         if (content == null) {
             throw new ResourceNotFoundException("Unable to find resource '" + name + "'");

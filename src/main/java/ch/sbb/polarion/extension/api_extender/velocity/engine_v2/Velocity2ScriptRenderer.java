@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Renders a script with the embedded Velocity 2 engine, inside the class loader of {@link BundleJarsPrioritizingRunnable}.
@@ -40,7 +40,7 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
     public static final String PARAM_SCRIPTS = "scripts";
 
     /**
-     * Optional. A {@link Function} from a file name of {@code #parse} or {@code #include} to the file content, {@code null} if the file does not exist.
+     * Optional. A {@link UnaryOperator} from a file name of {@code #parse} or {@code #include} to the file content, {@code null} if the file does not exist.
      */
     public static final String PARAM_RESOURCES = "resources";
 
@@ -80,7 +80,7 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> run(Map<String, Object> params) {
-        Function<String, String> resources = (Function<String, String>) params.get(PARAM_RESOURCES);
+        UnaryOperator<String> resources = (UnaryOperator<String>) params.get(PARAM_RESOURCES);
         return EngineHolder.RESOURCE_LOADER.withResources(resources, () -> render(params));
     }
 

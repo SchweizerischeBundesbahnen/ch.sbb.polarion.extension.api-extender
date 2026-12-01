@@ -20,15 +20,15 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * The files of {@code #parse} and {@code #include} in LiveReport scripts, found the same way as Polarion's
  * {@code VelocitySvnResourceLoader} finds them for Velocity v1.4:
  * first in {@code .polarion/pages/scripts/velocity} of the project, then in the same folder of the repository root.
  */
-public final class Velocity2SvnScripts implements Function<String, String> {
+public final class Velocity2SvnScripts implements UnaryOperator<String> {
 
     static final String SCRIPTS_FOLDER = ".polarion/pages/scripts/velocity/";
     static final String OBJECT_METHOD = "object";
