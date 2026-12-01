@@ -61,7 +61,7 @@ The same search is available in the [REST API](REST_API.md#regex-tool).
 
 ## Velocity Tools 3
 
-Polarion renders Velocity scripts with Velocity Engine 1.4 and includes [Apache Velocity Tools 2.0](https://velocity.apache.org/tools/2.0/generic.html).
+Polarion renders Velocity scripts with Velocity Engine 1.4. Its built-in tools come from [Apache Velocity Tools 3.1](https://velocity.apache.org/tools/3.1/tools-summary.html), earlier Polarion versions used Tools 2.0.
 This extension adds a selection of the generic tools of [Velocity Tools 3.1](https://velocity.apache.org/tools/3.1/tools-summary.html) as the `$velocityToolsV3` object.
 
 `$velocityToolsV3` is available in:
@@ -71,15 +71,15 @@ This extension adds a selection of the generic tools of [Velocity Tools 3.1](htt
 - Classic Wiki Pages
 
 The built-in Polarion tools (`$date`, `$math`, `$number`, `$esc` and others) do not change.
-Both versions can be used in the same script:
+Both can be used in the same script:
 
 ```velocity
-Tools 2.0: $math.mul(2, '1.5')
-Tools 3.1: $velocityToolsV3.math.mul(2, '1.5')
+built-in: $math.mul(2, '1.5')
+$velocityToolsV3: $velocityToolsV3.math.mul(2, '1.5')
 ```
 
 > [!NOTE]
-> The built-in Tools 2.0 objects exist only in Live Report Pages.
+> The built-in tool objects exist only in Live Report Pages.
 > In LiveDoc documents and Classic Wiki Pages, `$velocityToolsV3` is the only way to use these tools.
 
 Get a tool by its name, for example `$velocityToolsV3.date` or `$velocityToolsV3.get('date')`.
