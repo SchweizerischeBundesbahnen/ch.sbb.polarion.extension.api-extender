@@ -38,12 +38,12 @@ class GlobalRecordInternalControllerTest {
 
     @BeforeEach
     void setup() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
     }
 
     @AfterEach
     void closeContext() {
-        NamedSettingsRegistry.INSTANCE.getAll().clear();
+        NamedSettingsRegistry.INSTANCE.clear();
     }
 
     @Test
