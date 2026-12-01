@@ -13,6 +13,7 @@ import org.apache.velocity.tools.generic.SafeConfig;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -22,7 +23,12 @@ import java.util.function.Supplier;
 public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
 
     public static final String PARAM_TOOL = "tool";
+    /**
+     * Optional, for the {@code render} tool: a {@link Function} from a {@code #parse} or {@code #include} file name to its content.
+     */
+    public static final String PARAM_RESOURCES = "resources";
     public static final String RESULT_TOOL = "tool";
+    public static final String RENDER_TOOL = "render";
 
     // Keys must match VelocityToolsV3.TOOL_NAMES.
     // ContextTool needs the running page context, which Velocity v1.4 never gives to a tool.
@@ -39,7 +45,7 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
             Map.entry("xml", RestrictedXmlTool::new),
             Map.entry("link", LinkTool::new),
             Map.entry("loop", LoopTool::new),
-            Map.entry("render", SandboxedRenderTool::new),
+            Map.entry(RENDER_TOOL, SandboxedRenderTool::new),
             Map.entry("log", PolarionLogTool::new)
     );
 
@@ -48,13 +54,16 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Map<String, Object> run(Map<String, Object> params) {
         String name = (String) params.get(PARAM_TOOL);
         Supplier<SafeConfig> supplier = TOOLS.get(name);
         if (supplier == null) {
             throw new IllegalArgumentException("Unknown Velocity Tools 3 tool: " + name);
         }
-        SafeConfig tool = supplier.get();
+        SafeConfig tool = RENDER_TOOL.equals(name)
+                ? new SandboxedRenderTool((Function<String, String>) params.get(PARAM_RESOURCES))
+                : supplier.get();
         tool.configure(Map.of());
         return Map.of(RESULT_TOOL, tool);
     }

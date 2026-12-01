@@ -278,12 +278,21 @@ $velocityToolsV3.render.eval('#foreach($i in $items)$i#if($foreach.hasNext), #en
 
 The template can use the Velocity 2 syntax, for example decimal literals and `$foreach.hasNext`.
 
+The template can use `#parse` and `#include`, for example with shared macros in `/.polarion/pages/scripts/velocity/commonMacros.vm`:
+
+```velocity
+$velocityToolsV3.render.eval('#parse("commonMacros.vm")#foreach($wi in $items)#statusBadge($wi) #end', 'items', $workItems)
+```
+
 > [!IMPORTANT]
 > Limitations:
 > - The template does not see the variables of the page. It sees only the variables given in the call.
 > - Write the template in single quotes. Velocity Engine 1.4 replaces variables in double-quoted strings before `render` gets the template.
-> - `#parse` and `#include` are not available. The engine cannot read files or class path resources.
-> - A `#macro` is available only inside the `eval` call that defines it.
+> - `#parse` and `#include` read only these files:
+>   - In LiveReport Pages: the scripts in `.polarion/pages/scripts/velocity` of the repository root. The tool does not know the page, so the scripts of the project are not available.
+>   - In LiveDoc documents and Classic Wiki Pages: the files of the wiki web application on the server, for example `/templates/macros.vm`, the same as Velocity v1.4.
+> - In LiveDoc documents and Classic Wiki Pages, Polarion escapes each `#include(` of the page before Velocity runs. Write `#{include}(...)` in the template instead.
+> - A `#macro` is available only inside the `eval` call that defines it. This also applies to the macros of a parsed file.
 > - Reflection is blocked, for example `$s.class.forName(...)` and `$s.class.classLoader`.
 > - More than five key-value pairs are not possible. Use a `Map` instead.
 > - A template error gives `null`, and the page shows the call as text. The Polarion log contains the error.

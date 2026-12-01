@@ -3,14 +3,17 @@ package ch.sbb.polarion.extension.api_extender.velocity.livereport;
 import ch.sbb.polarion.extension.api_extender.velocity.wiki.Velocity2WikiBlocks;
 import ch.sbb.polarion.extension.api_extender.velocity.wiki.Velocity2WikiOutputs;
 import ch.sbb.polarion.extension.api_extender.velocity.wiki.Velocity2WikiScripts;
+import com.polarion.alm.shared.api.model.tr.record.TestRecord;
 import com.polarion.core.util.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * Renders the {@code {velocityV2}} regions of a LiveReport script before Polarion renders the script with Velocity v1.4.
@@ -26,6 +29,8 @@ public final class Velocity2ScriptHook implements BiFunction<Object, String, Str
 
     public static final String PROPERTY = "ch.sbb.polarion.extension.api_extender.velocity2.scriptHook";
     static final String RENDERER_CONTEXT_METHOD = "velocityContext";
+    static final String RENDERING_CONTEXT_FIELD = "richPageContext";
+    static final String TEST_RECORD_VARIABLE = "testRecord";
     private static final String LOG_TAG = "Velocity 2 region in LiveReport script";
     private static final Logger logger = Logger.getLogger(Velocity2ScriptHook.class);
 
@@ -63,7 +68,7 @@ public final class Velocity2ScriptHook implements BiFunction<Object, String, Str
     private static @NotNull String preprocess(@NotNull Object renderer, @NotNull String script) {
         Object velocityContext = velocityContextOf(renderer);
         Velocity2WikiBlocks blocks = Velocity2WikiBlocks.extract(script);
-        List<String> htmls = Velocity2WikiScripts.render(blocks.getScripts(), Velocity14Context.toMap(velocityContext), LOG_TAG);
+        List<String> htmls = Velocity2WikiScripts.render(blocks.getScripts(), Velocity14Context.toMap(velocityContext), LOG_TAG, resourcesOf(renderer, velocityContext));
 
         Map<String, String> outputs = new HashMap<>();
         String source = blocks.getSource();
@@ -74,6 +79,25 @@ public final class Velocity2ScriptHook implements BiFunction<Object, String, Str
         }
         Velocity14Context.put(velocityContext, Velocity2WikiOutputs.CONTEXT_KEY, new Velocity2ScriptOutputs(outputs));
         return source;
+    }
+
+    /**
+     * A LiveReport script has the page of its {@code RichPageScriptRenderer}, a test run form script has the test run of {@code $testRecord}.
+     */
+    // RichPageScriptRenderer has no getter for its rendering context, so the private field is the only way in.
+    @SuppressWarnings("java:S3011")
+    static @NotNull Function<String, String> resourcesOf(@NotNull Object renderer, @NotNull Object velocityContext) {
+        try {
+            Field field = renderer.getClass().getDeclaredField(RENDERING_CONTEXT_FIELD);
+            field.setAccessible(true);
+            return Velocity2SvnScripts.ofRenderingContext(field.get(renderer));
+        } catch (NoSuchFieldException e) {
+            Object testRecord = Velocity14Context.get(velocityContext, TEST_RECORD_VARIABLE);
+            return Velocity2SvnScripts.of(testRecord instanceof TestRecord record ? record.testRun() : null, null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            logger.warn("Cannot find the page of the LiveReport script, #parse and #include read only the scripts of the repository root", e);
+            return Velocity2SvnScripts.ofRenderingContext(null);
+        }
     }
 
     private static @NotNull Object velocityContextOf(@NotNull Object renderer) {

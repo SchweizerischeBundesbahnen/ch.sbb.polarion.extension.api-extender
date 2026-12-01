@@ -45,7 +45,7 @@ $colors.open $limit
 
 > [!IMPORTANT]
 > Limitations:
-> - `#parse` and `#include` are not available. The engine cannot read the scripts in `.polarion/pages/scripts/velocity`.
+> - `#parse` and `#include` read only the scripts in `.polarion/pages/scripts/velocity`. See [`#parse` and `#include`](#parse-and-include).
 > - The Polarion global macros, for example `#info`, `#warning` and `#loadJs`, are not available.
 > - A `#macro` is available only inside the widget that defines it.
 > - Velocity 2 changes some behavior of Velocity v1.4, for example whitespace handling and empty values in `#if`. See the [Velocity 2.0 upgrade notes](https://velocity.apache.org/engine/2.0/upgrading.html).
@@ -99,7 +99,8 @@ The same applies to the regions in the Polarion Script widgets.
 > - A region cannot contain a `{velocityV2}` marker, and it must end in the block where it starts. Without a closing marker in the same block, the marker stays as text and Velocity v1.4 renders the content.
 > - Do not put a region in a single-quoted Velocity v1.4 string. Velocity v1.4 does not insert the output there.
 > - A `#macro` is available only inside the region that defines it.
-> - `#parse`, `#include` and the Polarion global macros are not available.
+> - The Polarion global macros are not available.
+> - `#parse` and `#include` read only the files of the wiki web application. See [`#parse` and `#include`](#parse-and-include).
 > - Reflection is blocked, the same as in the Velocity 2 widgets.
 > - A script error shows the message `Velocity 2 error: ...` in place of the region. The Polarion log contains the error and the script.
 > - Without this extension, Polarion renders the region with Velocity v1.4.
@@ -166,6 +167,45 @@ Velocity v1.4 gets the output of a region as text: it does not evaluate `$` and 
 > - The extension changes the bytecode of the Polarion class which renders these queries, when Polarion loads the class.
 >   So the regions work after a Polarion restart with the extension installed.
 >   The Polarion log then contains `Velocity 2 rendering of {velocityV2} regions in widget queries is installed`.
+
+## `#parse` and `#include`
+
+`#parse("name.vm")` renders a file with Velocity 2 in the context of the script.
+The file and the script share variables, and the script can use the macros of the file after the `#parse`.
+`#include("name.txt")` inserts the text of a file without rendering it.
+
+The files come from the same place as in Velocity v1.4:
+
+| Place                                                                                       | Files                                                                                                                          |
+|---------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Velocity 2 script widgets, regions in Polarion Script widgets, regions in widget queries    | `.polarion/pages/scripts/velocity` of the project, then `.polarion/pages/scripts/velocity` of the repository root.             |
+| Regions in LiveDoc documents and Classic Wiki Pages                                         | The files of the wiki web application on the server, for example `/templates/macros.vm`.                                      |
+
+The [`render` tool](VELOCITY_TOOLS.md#render) does not know the page, so in LiveReport Pages it reads only the scripts of the repository root.
+
+Put shared macros into `/.polarion/pages/scripts/velocity/commonMacros.vm` in the repository:
+
+```velocity
+#macro(statusBadge $wi)<span>$wi.status.name</span>#end
+#set($defaultQuery = "type:requirement AND NOT status:obsolete")
+```
+
+Use them in a `Script - Block Velocity V2` widget:
+
+```velocity
+#parse("commonMacros.vm")
+#foreach($wi in $trackerService.queryWorkItems($defaultQuery, "id"))
+  $wi.id #statusBadge($wi)<br/>
+#end
+```
+
+> [!IMPORTANT]
+> Limitations:
+> - In the repository, use the file name only. A name with a sub folder, for example `lib/macros.vm`, gives an error.
+> - The extension reads the repository files as the system user, so the page reader needs no read permission for them.
+> - A page in a baseline reads the files at the revision of the baseline, the same as Velocity v1.4.
+> - The file must use the Velocity 2 syntax. Velocity v1.4 files usually work, but see the [Velocity 2.0 upgrade notes](https://velocity.apache.org/engine/2.0/upgrading.html).
+> - The macros of a parsed file are available in the regions which follow in the same context, but not in Velocity v1.4.
 
 ## Hints in the user interface
 

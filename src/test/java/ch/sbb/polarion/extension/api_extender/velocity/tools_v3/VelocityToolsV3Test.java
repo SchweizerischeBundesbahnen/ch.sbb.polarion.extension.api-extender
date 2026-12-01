@@ -1,5 +1,7 @@
 package ch.sbb.polarion.extension.api_extender.velocity.tools_v3;
 
+import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity2SvnScripts;
+import ch.sbb.polarion.extension.api_extender.velocity.wiki.Velocity2WebappScripts;
 import ch.sbb.polarion.extension.generic.test_extensions.BundleJarsPrioritizingRunnableMockExtension;
 import ch.sbb.polarion.extension.generic.util.BundleJarsPrioritizingRunnable;
 import org.apache.velocity.tools.generic.CollectionTool;
@@ -9,6 +11,7 @@ import org.apache.velocity.tools.generic.LinkTool;
 import org.apache.velocity.tools.generic.LoopTool;
 import org.apache.velocity.tools.generic.MathTool;
 import org.apache.velocity.tools.generic.XmlTool;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -17,9 +20,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -203,6 +208,48 @@ class VelocityToolsV3Test {
             logTool.debug("debug");
             logTool.trace("trace");
         });
+    }
+
+    private static SandboxedRenderTool renderToolWith(Map<String, String> files) {
+        VelocityToolsV3 tools = new VelocityToolsV3() {
+            @Override
+            protected @NotNull Function<String, String> renderResources() {
+                return files::get;
+            }
+        };
+        return (SandboxedRenderTool) tools.get("render");
+    }
+
+    @Test
+    void renderToolParsesAndIncludesFiles() {
+        SandboxedRenderTool render = renderToolWith(Map.of(
+                "lib.vm", "#macro(badge $v)[$v]#end#set($fromFile = 'f')",
+                "raw.txt", "#set($x = 1)$x"));
+        assertEquals("[f] [b]", render.eval("#parse('lib.vm')#badge($fromFile) #badge($b)", "b", "b"));
+        assertEquals("#set($x = 1)$x", render.eval("#include('raw.txt')"));
+        assertNull(render.eval("#parse('missing.vm')"));
+    }
+
+    @Test
+    void renderToolMacrosOfParsedFileStayInsideOneCall() {
+        SandboxedRenderTool render = renderToolWith(Map.of("lib.vm", "#macro(fromLib)x#end"));
+        assertEquals("x", render.eval("#parse('lib.vm')#fromLib()"));
+        assertEquals("#fromLib()", render.eval("#fromLib()"));
+    }
+
+    @Test
+    void renderToolReadsFilesAgainInEachCall() {
+        Map<String, String> files = new HashMap<>(Map.of("lib.vm", "one"));
+        SandboxedRenderTool render = renderToolWith(files);
+        assertEquals("one", render.eval("#parse('lib.vm')"));
+        files.put("lib.vm", "two");
+        assertEquals("two", render.eval("#parse('lib.vm')"));
+    }
+
+    @Test
+    void renderToolReadsGlobalScriptsInLiveReportsAndWebappFilesInWiki() {
+        assertInstanceOf(Velocity2SvnScripts.class, velocityToolsV3.renderResources());
+        assertInstanceOf(Velocity2WebappScripts.class, new WikiVelocityToolsV3().renderResources());
     }
 
     @Test

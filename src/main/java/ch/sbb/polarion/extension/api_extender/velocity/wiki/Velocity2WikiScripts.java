@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -108,8 +109,19 @@ public final class Velocity2WikiScripts {
      * @return the HTML of each script, or an error message in its place
      */
     public static @NotNull List<String> render(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag) {
+        return render(scripts, variables, logTag, null);
+    }
+
+    /**
+     * Renders the scripts in order with one shared context.
+     *
+     * @param resources the files of {@code #parse} and {@code #include}, see {@link Velocity2ScriptRenderer#PARAM_RESOURCES}
+     * @return the HTML of each script, or an error message in its place
+     */
+    public static @NotNull List<String> render(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag,
+                                               @Nullable Function<String, String> resources) {
         List<String> htmls = new ArrayList<>();
-        for (Result result : renderResults(scripts, variables, logTag)) {
+        for (Result result : renderResults(scripts, variables, logTag, resources)) {
             htmls.add(result.isError() ? renderError(result.error()) : result.output());
         }
         return htmls;
@@ -121,14 +133,29 @@ public final class Velocity2WikiScripts {
      * @return the output or the error message of each script, without HTML around an error
      */
     public static @NotNull List<Result> renderResults(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag) {
+        return renderResults(scripts, variables, logTag, null);
+    }
+
+    /**
+     * Renders the scripts in order with one shared context.
+     *
+     * @param resources the files of {@code #parse} and {@code #include}, see {@link Velocity2ScriptRenderer#PARAM_RESOURCES}
+     * @return the output or the error message of each script, without HTML around an error
+     */
+    public static @NotNull List<Result> renderResults(@NotNull List<String> scripts, @NotNull Map<String, Object> variables, @NotNull String logTag,
+                                                      @Nullable Function<String, String> resources) {
         if (scripts.isEmpty()) {
             return List.of();
         }
         Supplier<Map<String, Object>> variablesSupplier = () -> variables;
-        Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(Velocity2ScriptRenderer.class, Map.of(
+        Map<String, Object> params = new HashMap<>(Map.of(
                 Velocity2ScriptRenderer.PARAM_SCRIPTS, scripts,
                 Velocity2ScriptRenderer.PARAM_LOG_TAG, logTag,
                 Velocity2ScriptRenderer.PARAM_VARIABLES, variablesSupplier));
+        if (resources != null) {
+            params.put(Velocity2ScriptRenderer.PARAM_RESOURCES, resources);
+        }
+        Map<String, Object> result = BundleJarsPrioritizingRunnable.executeCached(Velocity2ScriptRenderer.class, params);
 
         List<Result> results = new ArrayList<>();
         if (result.get(Velocity2ScriptRenderer.RESULT_HTMLS) instanceof List<?> resultHtmls
