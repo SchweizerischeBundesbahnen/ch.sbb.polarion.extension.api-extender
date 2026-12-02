@@ -169,7 +169,7 @@ npm run lint:fix
 ```
 
 The repo-root pre-commit hooks run `format:check`, `lint`, and the dockerized coverage suite on `ui/`
-changes; `mvn install` runs `test:coverage:docker` in the `test` phase (skip with `-DskipJsTests` on a
+changes; `mvn install` runs `test:coverage:docker` in the `test` phase (skip with `-Dui.tests.skip` on a
 Docker-less host).
 
 ### Running the tests
