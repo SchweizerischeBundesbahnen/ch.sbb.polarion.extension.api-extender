@@ -5,7 +5,7 @@
     <parent>
         <groupId>ch.sbb.polarion.extensions</groupId>
         <artifactId>ch.sbb.polarion.extension.generic</artifactId>
-        <version>16.6.0</version>
+        <version>17.0.0</version>
     </parent>
 
     <artifactId>ch.sbb.polarion.extension.api-extender</artifactId>
@@ -129,6 +129,13 @@
         <dependency>
             <groupId>com.polarion.alm.wiki</groupId>
             <artifactId>sidecar</artifactId>
+            <version>${polarion.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.polarion.alm.wiki</groupId>
+            <artifactId>xwiki-core-1.0-polarion-3.26.12</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>

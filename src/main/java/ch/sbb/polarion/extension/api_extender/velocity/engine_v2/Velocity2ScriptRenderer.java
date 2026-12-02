@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -88,7 +87,7 @@ public class Velocity2ScriptRenderer implements BundleJarsPrioritizingRunnable {
     private static Map<String, Object> render(Map<String, Object> params) {
         String logTag = (String) params.get(PARAM_LOG_TAG);
         Supplier<Map<String, Object>> variables = (Supplier<Map<String, Object>>) params.get(PARAM_VARIABLES);
-        VelocityContext context = new VelocityContext(new HashMap<>(variables.get()));
+        VelocityContext context = new VelocityContext(Velocity2Tools.withEmbeddedTools(variables.get(), Velocity2ScriptRenderer.class.getClassLoader()));
 
         if (params.get(PARAM_SCRIPTS) instanceof List<?> scripts) {
             List<String> htmls = new ArrayList<>();

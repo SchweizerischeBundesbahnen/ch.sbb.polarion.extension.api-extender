@@ -10,6 +10,7 @@ import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.web.XWikiEngineContext;
 import org.apache.velocity.VelocityContext;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +27,11 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(BundleJarsPrioritizingRunnableMockExtension.class)
 class Velocity2WikiPageRenderersTest {
+
+    @BeforeAll
+    static void installXWikiFacades() {
+        XWikiTestSupport.installLoggerFacade();
+    }
 
     private final Velocity2WikiPageExtractRenderer extract = new Velocity2WikiPageExtractRenderer();
     private final Velocity2WikiPageRestoreRenderer restore = new Velocity2WikiPageRestoreRenderer();

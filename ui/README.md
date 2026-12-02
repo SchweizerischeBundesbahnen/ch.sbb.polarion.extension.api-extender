@@ -169,7 +169,7 @@ npm run lint:fix
 ```
 
 The repo-root pre-commit hooks run `format:check`, `lint`, and the dockerized coverage suite on `ui/`
-changes; `mvn install` runs `test:coverage:docker` in the `test` phase (skip with `-DskipJsTests` on a
+changes; `mvn install` runs `test:coverage:docker` in the `test` phase (skip with `-Dui.tests.skip` on a
 Docker-less host).
 
 ### Running the tests
@@ -188,5 +188,5 @@ npm run test:update:docker     # regenerate the committed reference PNGs after a
 > it is green, but it proves less than it looks: the reference screenshots are pixel-locked to the
 > pinned image, so the visual suites detect that they are not in the reference environment and **skip
 > themselves** rather than failing on the host's font metrics. It therefore reports the behavior suite
-> and the coverage gate only - which is exactly what the `-DjsTestsNoDocker` Maven profile needs on a
+> and the coverage gate only - which is exactly what the `-Dui.tests.withoutDocker` Maven profile needs on a
 > Docker-less host. To check the screenshots, use `test:coverage:docker`.

@@ -10,6 +10,7 @@ import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.api.Context;
 import org.apache.velocity.VelocityContext;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +29,11 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(BundleJarsPrioritizingRunnableMockExtension.class)
 class Velocity2WikiRenderingAccessorTest {
+
+    @BeforeAll
+    static void installXWikiFacades() {
+        XWikiTestSupport.installLoggerFacade();
+    }
 
     private final WikiRenderingProvider.IWikiRenderingAccessor delegate = mock(WikiRenderingProvider.IWikiRenderingAccessor.class);
     private final Velocity2WikiRenderingAccessor accessor = new Velocity2WikiRenderingAccessor(delegate);
