@@ -71,6 +71,7 @@ final class Velocity2Tools {
      * that holds a configuration value. The foreign class loader cannot resolve every field: {@code SafeConfig}
      * declares an SLF4J logger. The fields of such a level are read through their public getters instead.
      */
+    @SuppressWarnings("java:S1872") // isAssignableFrom fails across class loaders
     static void copyConfiguration(@NotNull Object source, @NotNull Object target) {
         Class<?> sourceLevel = source.getClass();
         Class<?> targetLevel = target.getClass();
@@ -101,6 +102,7 @@ final class Velocity2Tools {
                 || type == Locale.class || type == TimeZone.class || type == ResourceBundle.class || type == Map.class;
     }
 
+    @SuppressWarnings("java:S3011") // the configuration fields are private
     private static void copyField(@NotNull Object source, @NotNull Class<?> sourceLevel, @NotNull Object target, @NotNull Field targetField) {
         try {
             Object value = readField(source, sourceLevel, targetField.getName());
@@ -119,6 +121,7 @@ final class Velocity2Tools {
     /**
      * @return the value of the field, read directly or through its public getter, or {@link #NOT_READABLE}
      */
+    @SuppressWarnings("java:S3011") // the configuration fields are private
     static @Nullable Object readField(@NotNull Object source, @NotNull Class<?> sourceLevel, @NotNull String name) throws ReflectiveOperationException {
         try {
             Field field = sourceLevel.getDeclaredField(name);

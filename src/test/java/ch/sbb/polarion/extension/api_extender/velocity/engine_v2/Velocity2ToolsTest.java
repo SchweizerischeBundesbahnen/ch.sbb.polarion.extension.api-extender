@@ -167,7 +167,8 @@ class Velocity2ToolsTest {
         try (URLClassLoader loader = loaderWithoutSlf4j()) {
             Class<?> foreignClass = loader.loadClass(DateTool.class.getName());
             Object foreign = foreignClass.getConstructor().newInstance();
-            assertThrows(NoClassDefFoundError.class, () -> foreignClass.getSuperclass().getSuperclass().getSuperclass().getDeclaredFields());
+            Class<?> safeConfig = foreignClass.getSuperclass().getSuperclass().getSuperclass();
+            assertThrows(NoClassDefFoundError.class, safeConfig::getDeclaredFields);
             setField(foreignClass, foreign, "timezone", TimeZone.getTimeZone("Asia/Tokyo"));
             setField(foreignClass.getSuperclass().getSuperclass(), foreign, "locale", Locale.FRANCE);
 
