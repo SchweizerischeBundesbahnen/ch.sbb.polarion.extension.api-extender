@@ -35,6 +35,8 @@ Like the Polarion widgets, they are restricted widgets.
 
 The script gets the same variables as in the Polarion widgets, for example `$transaction`, `$page`, `$widgetContext`, `$trackerService`, `$pageParameters` and `$velocityToolsV3`.
 
+Velocity 2 cannot use the Velocity Tools classes of Polarion, such as `$math`, `$esc` and `$date`. Velocity 2 gets embedded Velocity Tools of the same class instead, with the same configuration, for example the locale and the time zone. The output is the same as in Velocity v1.4.
+
 ```velocity
 #set($limit = 2.5)
 #set($ids = ['WI-1', 'WI-2'])
