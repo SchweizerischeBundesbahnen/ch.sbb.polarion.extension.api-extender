@@ -6,6 +6,7 @@ import org.apache.velocity.tools.generic.MathTool;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -16,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Stack;
 import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -199,6 +201,129 @@ class Velocity2ToolsTest {
         assertTrue(Velocity2Tools.isConfigurationType(Map.class));
         assertFalse(Velocity2Tools.isConfigurationType(Object.class));
         assertFalse(Velocity2Tools.isConfigurationType(Stack.class));
+    }
+
+    @Test
+    void copiesPrimitivesAndMaps() {
+        Settings source = new Settings();
+        source.flag = true;
+        source.letter = 'q';
+        source.small = 1;
+        source.shortValue = 2;
+        source.number = 3;
+        source.big = 4L;
+        source.ratio = 5.5f;
+        source.precise = 6.5d;
+        source.boxed = 'w';
+        source.options = new HashMap<>(Map.of("key", "value"));
+        source.unit = TimeUnit.HOURS;
+        source.state = new Object();
+        Settings target = new Settings();
+
+        Velocity2Tools.copyConfiguration(source, target);
+
+        assertTrue(target.flag);
+        assertEquals('q', target.letter);
+        assertEquals(1, target.small);
+        assertEquals(2, target.shortValue);
+        assertEquals(3, target.number);
+        assertEquals(4L, target.big);
+        assertEquals(5.5f, target.ratio);
+        assertEquals(6.5d, target.precise);
+        assertEquals('w', target.boxed);
+        assertEquals(Map.of("key", "value"), target.options);
+        assertNotSame(source.options, target.options);
+        assertEquals(TimeUnit.HOURS, target.unit);
+        assertNull(target.state);
+        assertEquals("fixed", target.constant);
+    }
+
+    @Test
+    void copiesNothingBetweenDifferentClasses() {
+        Settings target = new Settings();
+        Velocity2Tools.copyConfiguration(new Bean(), target);
+        assertEquals(0, target.number);
+    }
+
+    @Test
+    void keepsDefaultsOfFieldsWithoutUsableGetter() throws ReflectiveOperationException, IOException {
+        URL testClasses = Velocity2ToolsTest.class.getProtectionDomain().getCodeSource().getLocation();
+        String probeName = Probe.class.getName();
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{testClasses}, EMBEDDED) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                if (name.startsWith("org.slf4j.")) {
+                    throw new ClassNotFoundException(name);
+                }
+                if (!name.equals(probeName)) {
+                    return super.loadClass(name, resolve);
+                }
+                synchronized (getClassLoadingLock(name)) {
+                    Class<?> loaded = findLoadedClass(name);
+                    return loaded != null ? loaded : findClass(name);
+                }
+            }
+        }) {
+            Class<?> foreignClass = loader.loadClass(probeName);
+            assertNotSame(Probe.class, foreignClass);
+            Object foreign = foreignClass.getConstructor().newInstance();
+            foreignClass.getMethod("setFormat", String.class).invoke(foreign, "yyyy");
+            assertThrows(NoClassDefFoundError.class, foreignClass::getDeclaredFields);
+            Probe target = new Probe();
+
+            Velocity2Tools.copyConfiguration(foreign, target);
+
+            assertEquals("yyyy", target.getFormat());
+            assertEquals(Locale.ROOT, target.locale);
+            assertEquals("default", target.broken);
+            assertEquals("default", target.hidden);
+        }
+    }
+
+    /**
+     * Declares an SLF4J logger, so a class loader without SLF4J cannot read its fields directly.
+     */
+    @SuppressWarnings("unused")
+    public static class Probe {
+        private Logger log;
+        private String format = "default";
+        private Locale locale = Locale.ROOT;
+        private String broken = "default";
+        private String hidden = "default";
+
+        public String getFormat() {
+            return format;
+        }
+
+        public void setFormat(String format) {
+            this.format = format;
+        }
+
+        public String getLocale() {
+            return "de";
+        }
+
+        public String getBroken() {
+            throw new IllegalStateException("broken");
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class Settings {
+        private static String shared = "shared";
+        private final String constant = "fixed";
+        private boolean flag;
+        private char letter;
+        private byte small;
+        private short shortValue;
+        private int number;
+        private long big;
+        private float ratio;
+        private double precise;
+        private Character boxed;
+        private Map<String, Object> options;
+        private TimeUnit unit;
+        private Object state;
     }
 
     public static class Bean {
