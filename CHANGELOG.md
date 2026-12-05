@@ -1,5 +1,27 @@
 # Changelog
 
+## [6.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.4.0...v6.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* the extension requires Polarion 2612.
+
+### Features
+
+* build against Polarion 2612 ([#190](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/190)) ([d6baae9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/d6baae93c4f8bf2cf859d361a7b297364fd57cca)), closes [#180](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/180)
+
+
+### Bug Fixes
+
+* copy the configuration of Polarion tools to the embedded tools ([#194](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/194)) ([5787d9d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/5787d9d39cf7085bce5b3b7e9a557b859b57766e)), closes [#193](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/193)
+* **deps:** update dependency @vitejs/plugin-react to v6.3.1 ([f8fd699](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/f8fd69971d50cc15aea78e05137ff89a5db2607b))
+* **deps:** update dependency ch.sbb.polarion.extensions:ch.sbb.polarion.extension.generic to v17.0.1 ([37ee90e](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/37ee90e480b39ecd418660ef73112cd7f5575338))
+* **deps:** update dependency globals to v17.15.0 ([840b4b9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/840b4b94c72db6eabd641fc175ba8b0cc6672716))
+* **deps:** update dependency org.apache.velocity:velocity-engine-core to v2.5 ([21b8c2e](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/21b8c2ee8f92f1afe60d10e03a0530c735133073))
+* **deps:** update dependency playwright to v1.65.2 ([6d30a46](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/6d30a46400e3f23926735dae94b48ceb1f6ef5e5))
+* **deps:** update dependency vite to v8.4.1 ([ddf6a3a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/ddf6a3a984fdd8fcc7739fdd5b3ad5516bfc9e1e))
+
 ## [5.4.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.3.0...v5.4.0) (2026-12-02)
 
 
