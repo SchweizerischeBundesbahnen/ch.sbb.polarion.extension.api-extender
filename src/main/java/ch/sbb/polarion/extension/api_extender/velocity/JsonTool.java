@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Reads the object notation people write by hand and writes strict JSON.
@@ -96,30 +97,34 @@ public class JsonTool {
         if (!containers.add(value)) {
             return "the value contains itself";
         }
-        String result = null;
-        if (value instanceof Map<?, ?> map) {
-            for (Map.Entry<?, ?> entry : map.entrySet()) {
-                result = entry.getKey() instanceof String
-                        ? findUnsupported(entry.getValue(), containers)
-                        : "map key is not a String: " + entry.getKey();
-                if (result != null) {
-                    break;
-                }
-            }
-        } else if (value instanceof Collection<?> collection) {
-            for (Object element : collection) {
-                result = findUnsupported(element, containers);
-                if (result != null) {
-                    break;
-                }
-            }
-        } else {
-            for (int i = 0; i < Array.getLength(value) && result == null; i++) {
-                result = findUnsupported(Array.get(value, i), containers);
-            }
-        }
+        String result = switch (value) {
+            case Map<?, ?> map -> findUnsupportedInMap(map, containers);
+            case Collection<?> collection -> findFirstUnsupported(collection, containers);
+            default -> findFirstUnsupported(IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).toList(), containers);
+        };
         containers.remove(value);
         return result;
+    }
+
+    @Nullable
+    private static String findUnsupportedInMap(Map<?, ?> map, Set<Object> containers) {
+        for (Object key : map.keySet()) {
+            if (!(key instanceof String)) {
+                return "map key is not a String: " + key;
+            }
+        }
+        return findFirstUnsupported(map.values(), containers);
+    }
+
+    @Nullable
+    private static String findFirstUnsupported(Iterable<?> elements, Set<Object> containers) {
+        for (Object element : elements) {
+            String result = findUnsupported(element, containers);
+            if (result != null) {
+                return result;
+            }
+        }
+        return null;
     }
 
     private static final class HtmlSafeEscapes extends CharacterEscapes {
