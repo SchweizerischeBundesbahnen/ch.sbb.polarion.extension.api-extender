@@ -101,6 +101,20 @@ class JsonToolTest {
     }
 
     @Test
+    void toJson_keepsNonAsciiCharacters() {
+        assertEquals("\"Zürich\"", jsonTool.toJson("Zürich"));
+    }
+
+    @Test
+    void toJson_returnsNullForTooDeepNesting() {
+        List<Object> nested = new ArrayList<>();
+        for (int i = 0; i < 1500; i++) {
+            nested = new ArrayList<>(List.of(nested));
+        }
+        assertNull(jsonTool.toJson(nested));
+    }
+
+    @Test
     void toJson_writesParsedValueBack() {
         assertEquals("{\"label\":\"Project\",\"required\":true}", jsonTool.toJson(jsonTool.parse("{ label: 'Project', required: true, }")));
     }
