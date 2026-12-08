@@ -20,7 +20,7 @@ steps see the [quick start page](QUICK_START.md); scripts read and write the sam
 |-----------------------------------------------|-----------------------------------------------------------------|-------------------------------------|
 | Project custom fields                         | Velocity scripts, REST API                                      | This page                           |
 | Global records                                | Velocity scripts, REST API                                      | This page                           |
-| `$collectionsTool` and `$regexTool`           | Velocity scripts, REST API (`$regexTool`)                       | [Velocity tools](VELOCITY_TOOLS.md) |
+| `$collectionsTool`, `$regexTool`, `$jsonTool` | Velocity scripts, REST API (`$regexTool`)                       | [Velocity tools](VELOCITY_TOOLS.md) |
 | Apache Velocity Tools 3 as `$velocityToolsV3` | Velocity scripts                                                | [Velocity tools](VELOCITY_TOOLS.md) |
 | Velocity Engine 2.4.1 for scripts             | Live Report Page widgets, LiveDoc documents, Classic Wiki Pages | [Velocity 2](VELOCITY_2.md)         |
 
