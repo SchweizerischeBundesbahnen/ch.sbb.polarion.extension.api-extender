@@ -136,7 +136,7 @@ class Velocity2WikiPageScriptsTest {
         XWikiContext context = new XWikiContext();
         XWikiEngineContext engineContext = mock(XWikiEngineContext.class);
         when(engineContext.getResourceAsStream("/templates/macros.vm"))
-                .thenAnswer(invocation -> new ByteArrayInputStream("macros".getBytes(StandardCharsets.UTF_8)));
+                .thenReturn(new ByteArrayInputStream("macros".getBytes(StandardCharsets.UTF_8)));
         context.setEngineContext(engineContext);
 
         UnaryOperator<String> resources = Velocity2WikiPageScripts.of(context);
