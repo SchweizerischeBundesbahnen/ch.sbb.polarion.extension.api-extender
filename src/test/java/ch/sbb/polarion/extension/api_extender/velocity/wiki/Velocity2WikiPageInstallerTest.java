@@ -185,11 +185,13 @@ class Velocity2WikiPageInstallerTest {
     void createMainXWikiWrapsXWikiException() throws ReflectiveOperationException {
         withWikiContext();
         XWikiException failure = new XWikiException();
+        UnaryOperator<XWikiEngineContext> identity = UnaryOperator.identity();
+        Velocity2WikiPageInstaller.MainXWikiFactory failingFactory = context -> {
+            throw failure;
+        };
         try {
             IllegalStateException e = assertThrows(IllegalStateException.class,
-                    () -> Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> {
-                        throw failure;
-                    }));
+                    () -> Velocity2WikiPageInstaller.createMainXWiki(identity, failingFactory));
             assertSame(failure, e.getCause());
         } finally {
             setServletContext(null);
