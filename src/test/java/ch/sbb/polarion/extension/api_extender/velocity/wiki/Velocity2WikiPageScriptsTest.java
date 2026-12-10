@@ -1,5 +1,6 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
+import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.web.XWikiEngineContext;
@@ -143,5 +144,26 @@ class Velocity2WikiPageScriptsTest {
 
         assertNotNull(resources);
         assertEquals("macros", resources.apply("templates/macros.vm"));
+    }
+
+    @Test
+    void xwikiMissingPageIsNotFound() throws XWikiException {
+        XWikiContext context = new XWikiContext();
+        XWiki xwiki = mock(XWiki.class);
+        context.setWiki(xwiki);
+
+        assertNull(Velocity2WikiPageScripts.readPage(context, "Testing.Library"));
+        verify(xwiki).getDocument("Testing.Library", context);
+        verify(xwiki, never()).getRightService();
+    }
+
+    @Test
+    void xwikiNameStaysWithoutOpenedPage() throws XWikiException {
+        XWikiContext context = new XWikiContext();
+        XWiki xwiki = mock(XWiki.class);
+        context.setWiki(xwiki);
+
+        assertNull(Velocity2WikiPageScripts.readPage(context, "Library"));
+        verify(xwiki).getDocument("Library", context);
     }
 }
