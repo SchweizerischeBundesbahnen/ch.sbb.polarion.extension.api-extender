@@ -1,10 +1,9 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import com.polarion.core.util.logging.Logger;
-import com.polarion.platform.core.PlatformContext;
-import com.polarion.platform.security.ISecurityService;
 import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.api.spi.IXWikiIntegrationUtilityFacade;
 import com.xpn.xwiki.api.spi.provider.XWikiFacadeProvider;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
@@ -20,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.net.MalformedURLException;
 import java.net.URI;
-import java.security.PrivilegedExceptionAction;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 import java.util.function.UnaryOperator;
 
 /**
@@ -88,9 +87,13 @@ public final class Velocity2WikiPageInstaller {
     }
 
     private static void check() {
+        check(Velocity2WikiPageInstaller::createMainXWiki);
+    }
+
+    static void check(@NotNull BooleanSupplier createMainXWiki) {
         try {
             DefaultXWikiRenderingEngine engine = findEngine();
-            if (engine == null && createMainXWiki()) {
+            if (engine == null && createMainXWiki.getAsBoolean()) {
                 engine = findEngine();
             }
             if (engine != null) {
@@ -115,20 +118,25 @@ public final class Velocity2WikiPageInstaller {
      * @return {@code true} if the wiki web application had no XWiki before
      */
     static boolean createMainXWiki() {
-        ServletContext wikiContext = wikiServletContext();
         // Polarion sets the facade while the wiki web application starts, which can be after this check.
         IXWikiIntegrationUtilityFacade utilityFacade = XWikiFacadeProvider.utilityFacade;
-        if (wikiContext == null || wikiContext.getAttribute(XWIKI_ATTRIBUTE) != null || utilityFacade == null) {
+        if (utilityFacade == null) {
             return false;
         }
-        XWikiContext context = newMainContext(wikiContext, utilityFacade::wrapSecureEngineContext);
+        return createMainXWiki(utilityFacade::wrapSecureEngineContext, XWiki::getMainXWiki);
+    }
+
+    /**
+     * @param secureWrapper wraps the engine context the way the wiki web application does for each request
+     */
+    static boolean createMainXWiki(@NotNull UnaryOperator<XWikiEngineContext> secureWrapper, @NotNull MainXWikiFactory factory) {
+        ServletContext wikiContext = wikiServletContext();
+        if (wikiContext == null || wikiContext.getAttribute(XWIKI_ATTRIBUTE) != null) {
+            return false;
+        }
         try {
-            // XWiki reads its preferences from the repository while it starts, and this thread has no user.
-            PlatformContext.getPlatform().lookupService(ISecurityService.class)
-                    .doAsSystemUser((PrivilegedExceptionAction<XWiki>) () -> XWiki.getMainXWiki(context));
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
+            factory.create(newMainContext(wikiContext, secureWrapper, CONTEXT_URL));
+        } catch (XWikiException e) {
             throw new IllegalStateException("Cannot create the XWiki of Classic Wiki Pages", e);
         }
         logger.info("XWiki of Classic Wiki Pages is created");
@@ -138,16 +146,21 @@ public final class Velocity2WikiPageInstaller {
     /**
      * @param secureWrapper wraps the engine context the way the wiki web application does for each request
      */
-    static @NotNull XWikiContext newMainContext(@NotNull ServletContext wikiContext, @NotNull UnaryOperator<XWikiEngineContext> secureWrapper) {
+    static @NotNull XWikiContext newMainContext(@NotNull ServletContext wikiContext, @NotNull UnaryOperator<XWikiEngineContext> secureWrapper, @NotNull String url) {
         XWikiContext context = new XWikiContext();
         try {
-            context.setURL(URI.create(CONTEXT_URL).toURL());
+            context.setURL(URI.create(url).toURL());
         } catch (MalformedURLException e) {
             throw new IllegalStateException(e);
         }
         context.setEngineContext(secureWrapper.apply(new XWikiServletContext(wikiContext)));
         context.setMode(XWikiContext.MODE_SERVLET);
         return context;
+    }
+
+    @FunctionalInterface
+    interface MainXWikiFactory {
+        void create(@NotNull XWikiContext context) throws XWikiException;
     }
 
     private static synchronized @Nullable DefaultXWikiRenderingEngine findEngine() {

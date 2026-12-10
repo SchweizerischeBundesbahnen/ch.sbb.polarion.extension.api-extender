@@ -1,6 +1,7 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.api.spi.provider.XWikiFacadeProvider;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.render.XWikiRenderer;
@@ -12,10 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -154,7 +157,7 @@ class Velocity2WikiPageInstallerTest {
         XWikiContext context = Velocity2WikiPageInstaller.newMainContext(wikiContext, engineContext -> {
             wrapped.add(engineContext);
             return secureContext;
-        });
+        }, "http://localhost/polarion/wiki");
 
         assertSame(secureContext, context.getEngineContext());
         assertSame(wikiContext, assertInstanceOf(XWikiServletContext.class, wrapped.get(0)).getServletContext());
@@ -163,14 +166,51 @@ class Velocity2WikiPageInstallerTest {
     }
 
     @Test
-    void createMainXWikiDoesNothingWhenWikiContextHasXWiki() throws ReflectiveOperationException {
-        ServletContext wikiContext = mock(ServletContext.class);
-        when(wikiContext.getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE)).thenReturn("an XWiki");
-        ServletContext context = mock(ServletContext.class);
-        when(context.getContext(Velocity2WikiPageInstaller.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
+    void createMainXWikiCreatesItWithWrappedWikiContext() throws ReflectiveOperationException {
+        ServletContext wikiContext = withWikiContext();
+        XWikiEngineContext secureContext = mock(XWikiEngineContext.class);
+        List<XWikiContext> created = new ArrayList<>();
         try {
-            setServletContext(context);
-            assertFalse(Velocity2WikiPageInstaller.createMainXWiki());
+            assertTrue(Velocity2WikiPageInstaller.createMainXWiki(engineContext -> secureContext, created::add));
+
+            assertEquals(1, created.size());
+            assertSame(secureContext, created.get(0).getEngineContext());
+            verify(wikiContext).getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE);
+        } finally {
+            setServletContext(null);
+        }
+    }
+
+    @Test
+    void createMainXWikiWrapsXWikiException() throws ReflectiveOperationException {
+        withWikiContext();
+        XWikiException failure = new XWikiException();
+        try {
+            IllegalStateException e = assertThrows(IllegalStateException.class,
+                    () -> Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> {
+                        throw failure;
+                    }));
+            assertSame(failure, e.getCause());
+        } finally {
+            setServletContext(null);
+        }
+    }
+
+    @Test
+    void newMainContextRejectsUnknownUrlProtocol() {
+        ServletContext wikiContext = mock(ServletContext.class);
+        UnaryOperator<XWikiEngineContext> identity = UnaryOperator.identity();
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> Velocity2WikiPageInstaller.newMainContext(wikiContext, identity, "unknown://localhost"));
+        assertInstanceOf(MalformedURLException.class, e.getCause());
+    }
+
+    @Test
+    void createMainXWikiDoesNothingWhenWikiContextHasXWiki() throws ReflectiveOperationException {
+        ServletContext wikiContext = withWikiContext();
+        when(wikiContext.getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE)).thenReturn("an XWiki");
+        try {
+            assertFalse(Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> fail("must not create")));
         } finally {
             setServletContext(null);
         }
@@ -178,14 +218,11 @@ class Velocity2WikiPageInstallerTest {
 
     @Test
     void createMainXWikiWaitsForUtilityFacade() throws ReflectiveOperationException {
-        ServletContext wikiContext = mock(ServletContext.class);
-        ServletContext context = mock(ServletContext.class);
-        when(context.getContext(Velocity2WikiPageInstaller.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
+        ServletContext wikiContext = withWikiContext();
         try {
-            setServletContext(context);
             assertNull(XWikiFacadeProvider.utilityFacade);
             assertFalse(Velocity2WikiPageInstaller.createMainXWiki());
-            verify(wikiContext).getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE);
+            verifyNoInteractions(wikiContext);
         } finally {
             setServletContext(null);
         }
@@ -195,12 +232,54 @@ class Velocity2WikiPageInstallerTest {
     void createMainXWikiDoesNothingWithoutWikiContext() throws ReflectiveOperationException {
         try {
             setServletContext(null);
-            assertFalse(Velocity2WikiPageInstaller.createMainXWiki());
+            assertFalse(Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> fail("must not create")));
             setServletContext(mock(ServletContext.class));
-            assertFalse(Velocity2WikiPageInstaller.createMainXWiki());
+            assertFalse(Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> fail("must not create")));
         } finally {
             setServletContext(null);
         }
+    }
+
+    @Test
+    void checkLooksForEngineAgainAfterCreation() throws ReflectiveOperationException {
+        ServletContext wikiContext = withWikiContext();
+        try {
+            Velocity2WikiPageInstaller.check(() -> true);
+            verify(wikiContext, times(2)).getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE);
+        } finally {
+            setServletContext(null);
+        }
+    }
+
+    @Test
+    void checkDoesNotLookAgainWithoutCreation() throws ReflectiveOperationException {
+        ServletContext wikiContext = withWikiContext();
+        try {
+            Velocity2WikiPageInstaller.check(() -> false);
+            verify(wikiContext, times(1)).getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE);
+        } finally {
+            setServletContext(null);
+        }
+    }
+
+    @Test
+    void checkLogsFailedCreation() throws ReflectiveOperationException {
+        withWikiContext();
+        try {
+            assertDoesNotThrow(() -> Velocity2WikiPageInstaller.check(() -> {
+                throw new IllegalStateException("cannot create");
+            }));
+        } finally {
+            setServletContext(null);
+        }
+    }
+
+    private static ServletContext withWikiContext() throws ReflectiveOperationException {
+        ServletContext wikiContext = mock(ServletContext.class);
+        ServletContext context = mock(ServletContext.class);
+        when(context.getContext(Velocity2WikiPageInstaller.WIKI_CONTEXT_PATH)).thenReturn(wikiContext);
+        setServletContext(context);
+        return wikiContext;
     }
 
     private static void setServletContext(ServletContext context) throws ReflectiveOperationException {
