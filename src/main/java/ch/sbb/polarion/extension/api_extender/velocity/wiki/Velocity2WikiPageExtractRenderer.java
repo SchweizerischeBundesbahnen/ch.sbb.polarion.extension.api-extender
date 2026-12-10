@@ -44,7 +44,7 @@ public class Velocity2WikiPageExtractRenderer implements XWikiRenderer {
         }
         Velocity2WikiBlocks blocks = Velocity2WikiBlocks.extract(content);
         List<String> htmls = Velocity2WikiScripts.render(blocks.getScripts(), createVariables(contextdoc, context), createLogTag(contentdoc),
-                Velocity2WebappScripts.of(context));
+                Velocity2WikiPageScripts.of(context));
 
         Map<String, String> outputs = outputs(context);
         String source = blocks.getSource();

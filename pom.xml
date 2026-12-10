@@ -78,6 +78,8 @@
         <velocity-engine.version>2.4.1</velocity-engine.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <osgi-resource.version>1.0.1</osgi-resource.version>
+        <ecs.version>1.4.2</ecs.version>
+        <httpclient.version>4.5.14</httpclient.version>
     </properties>
 
     <dependencies>
@@ -145,6 +147,19 @@
             <groupId>org.osgi</groupId>
             <artifactId>org.osgi.resource</artifactId>
             <version>${osgi-resource.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mockito needs them to mock XWiki. The versions are those of Polarion. -->
+        <dependency>
+            <groupId>ecs</groupId>
+            <artifactId>ecs</artifactId>
+            <version>${ecs.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>${httpclient.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
