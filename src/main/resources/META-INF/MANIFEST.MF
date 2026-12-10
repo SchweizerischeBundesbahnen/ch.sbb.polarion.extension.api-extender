@@ -1,3 +1,2 @@
 Bundle-Activator: ch.sbb.polarion.extension.api_extender.ExtensionBundleActivator
 Bundle-Name: API Extension for Polarion ALM
-Export-Package: ch.sbb.polarion.extension.api_extender
