@@ -72,7 +72,7 @@ public class Velocity2WikiRenderingAccessor implements WikiRenderingProvider.IWi
                 if (context != null) {
                     Velocity2WikiScripts.copyXWikiVariables(variables, context);
                 }
-                List<String> htmls = Velocity2WikiScripts.render(blocks.getScripts(), variables, createLogTag(document), Velocity2WebappScripts.of(context));
+                List<String> htmls = Velocity2WikiScripts.render(blocks.getScripts(), variables, createLogTag(document), Velocity2WikiPageScripts.of(context));
                 Map<String, String> rendered = new HashMap<>();
                 for (int i = 0; i < htmls.size(); i++) {
                     rendered.put(blocks.getTokens().get(i), htmls.get(i));
