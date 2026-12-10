@@ -106,7 +106,7 @@ The same applies to the regions in the Polarion Script widgets.
 > - Reflection is blocked, the same as in the Velocity 2 widgets.
 > - A script error shows the message `Velocity 2 error: ...` in place of the region. The Polarion log contains the error and the script.
 > - Without this extension, Polarion renders the region with Velocity v1.4.
-> - Classic Wiki Pages support regions within 10 seconds after the first wiki page opens after a Polarion start, and after a reset of the wiki cache. Until then, Velocity v1.4 renders the regions.
+> - After a reset of the wiki cache, Classic Wiki Pages support regions again within 2 seconds. Until then, Velocity v1.4 renders the regions.
 
 ## Velocity 2 regions in the Polarion Script widgets
 

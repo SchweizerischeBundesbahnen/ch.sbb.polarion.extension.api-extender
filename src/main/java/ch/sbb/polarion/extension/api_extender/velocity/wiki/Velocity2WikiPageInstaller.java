@@ -1,9 +1,16 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import com.polarion.core.util.logging.Logger;
+import com.polarion.platform.core.PlatformContext;
+import com.polarion.platform.security.ISecurityService;
 import com.xpn.xwiki.XWiki;
+import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.api.spi.IXWikiIntegrationUtilityFacade;
+import com.xpn.xwiki.api.spi.provider.XWikiFacadeProvider;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.render.XWikiRenderer;
+import com.xpn.xwiki.web.XWikiEngineContext;
+import com.xpn.xwiki.web.XWikiServletContext;
 import jakarta.servlet.ServletContext;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -11,6 +18,9 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.security.PrivilegedExceptionAction;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,12 +29,15 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.UnaryOperator;
 
 /**
  * Adds {@link Velocity2WikiPageExtractRenderer} and {@link Velocity2WikiPageRestoreRenderer} to the rendering engine of Classic Wiki Pages.
  * <p>
  * The engine belongs to the XWiki instance which the {@code /polarion/wiki} web application keeps in its servlet context.
- * It exists only after the first wiki request, and XWiki replaces it on a cache reset. So a background task checks it periodically.
+ * The web application creates its XWiki on the first wiki request and renders that request at once.
+ * So the first check creates the XWiki the same way, and the first request already finds the renderers.
+ * XWiki replaces the engine on a cache reset, so a background task checks it periodically.
  * The engine has no API to add a renderer at a given position of the chain, so its private fields are replaced by reflection.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,13 +47,15 @@ public final class Velocity2WikiPageInstaller {
 
     static final String WIKI_CONTEXT_PATH = "/polarion/wiki";
     static final String XWIKI_ATTRIBUTE = "xwiki";
+    // WikiPlugin of Polarion also sets a URL when it creates an XWiki without a request.
+    private static final String CONTEXT_URL = "http://localhost" + WIKI_CONTEXT_PATH;
     static final String EXTRACT_RENDERER_NAME = "velocity2";
     static final String RESTORE_RENDERER_NAME = "velocity2restore";
     // The name DefaultXWikiRenderingEngine registers XWikiVelocityRenderer under.
     static final String VELOCITY_RENDERER_NAME = "velocity";
     private static final Set<String> OWN_RENDERER_CLASSES = Set.of(
             Velocity2WikiPageExtractRenderer.class.getName(), Velocity2WikiPageRestoreRenderer.class.getName());
-    private static final long CHECK_INTERVAL_SECONDS = 10;
+    private static final long CHECK_INTERVAL_SECONDS = 2;
 
     private static ScheduledExecutorService scheduler;
     private static ServletContext servletContext;
@@ -75,6 +90,9 @@ public final class Velocity2WikiPageInstaller {
     private static void check() {
         try {
             DefaultXWikiRenderingEngine engine = findEngine();
+            if (engine == null && createMainXWiki()) {
+                engine = findEngine();
+            }
             if (engine != null) {
                 install(engine);
             }
@@ -88,6 +106,48 @@ public final class Velocity2WikiPageInstaller {
      */
     public static synchronized @Nullable ServletContext wikiServletContext() {
         return servletContext != null ? servletContext.getContext(WIKI_CONTEXT_PATH) : null;
+    }
+
+    /**
+     * Creates the XWiki of the wiki web application the way its first request does: with the same engine context.
+     * {@link XWiki#getMainXWiki(XWikiContext)} stores it in the servlet context and synchronizes on {@link XWiki}, so a wiki request at the same time reuses it.
+     *
+     * @return {@code true} if the wiki web application had no XWiki before
+     */
+    static boolean createMainXWiki() {
+        ServletContext wikiContext = wikiServletContext();
+        // Polarion sets the facade while the wiki web application starts, which can be after this check.
+        IXWikiIntegrationUtilityFacade utilityFacade = XWikiFacadeProvider.utilityFacade;
+        if (wikiContext == null || wikiContext.getAttribute(XWIKI_ATTRIBUTE) != null || utilityFacade == null) {
+            return false;
+        }
+        XWikiContext context = newMainContext(wikiContext, utilityFacade::wrapSecureEngineContext);
+        try {
+            // XWiki reads its preferences from the repository while it starts, and this thread has no user.
+            PlatformContext.getPlatform().lookupService(ISecurityService.class)
+                    .doAsSystemUser((PrivilegedExceptionAction<XWiki>) () -> XWiki.getMainXWiki(context));
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot create the XWiki of Classic Wiki Pages", e);
+        }
+        logger.info("XWiki of Classic Wiki Pages is created");
+        return true;
+    }
+
+    /**
+     * @param secureWrapper wraps the engine context the way the wiki web application does for each request
+     */
+    static @NotNull XWikiContext newMainContext(@NotNull ServletContext wikiContext, @NotNull UnaryOperator<XWikiEngineContext> secureWrapper) {
+        XWikiContext context = new XWikiContext();
+        try {
+            context.setURL(URI.create(CONTEXT_URL).toURL());
+        } catch (MalformedURLException e) {
+            throw new IllegalStateException(e);
+        }
+        context.setEngineContext(secureWrapper.apply(new XWikiServletContext(wikiContext)));
+        context.setMode(XWikiContext.MODE_SERVLET);
+        return context;
     }
 
     private static synchronized @Nullable DefaultXWikiRenderingEngine findEngine() {
