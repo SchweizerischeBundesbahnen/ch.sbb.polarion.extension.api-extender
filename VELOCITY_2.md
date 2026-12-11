@@ -81,6 +81,10 @@ The region gets these variables:
 - In LiveDoc documents: `$document`, the document as `IModule`.
 - In Classic Wiki Pages: `$page` and `$doc`, the same objects as in Velocity v1.4.
 
+In a Classic Wiki Page, `$pageParameters` holds the values of all `{parameter:...}` macros of the page, also of the macros below the region.
+Velocity v1.4 gets the same object, so on a page with regions it also sees the macros below.
+In a Classic Wiki Page, a Polarion renderer prints its HTML, the same as in Velocity v1.4, for example `$transaction.workItems().getBy().ids('elibrary', 'EL-1').render()`.
+
 All regions of a LiveDoc document share one context, in the order of the blocks.
 All regions of a Classic Wiki Page share one context. An included page has its own context.
 
