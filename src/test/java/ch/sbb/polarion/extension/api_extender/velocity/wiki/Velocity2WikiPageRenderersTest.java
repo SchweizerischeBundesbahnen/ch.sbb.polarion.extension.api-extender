@@ -1,8 +1,15 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import ch.sbb.polarion.extension.generic.test_extensions.BundleJarsPrioritizingRunnableMockExtension;
+import com.polarion.alm.server.ServerUiContext;
 import com.polarion.alm.server.api.transaction.TransactionalExecutorImpl;
+import com.polarion.alm.shared.UiContext;
+import com.polarion.alm.shared.api.model.internal.RendererBase;
 import com.polarion.alm.shared.api.transaction.ReadOnlyTransaction;
+import com.polarion.alm.shared.api.utils.html.HtmlBuilderTarget;
+import com.polarion.alm.shared.api.utils.html.HtmlBuilderTargetSelector;
+import com.polarion.alm.shared.api.utils.html.HtmlFragmentBuilder;
+import com.polarion.alm.ui.server.wiki.PageParameters;
 import com.polarion.alm.wiki.IWikiService;
 import com.polarion.platform.core.IPlatform;
 import com.polarion.platform.core.PlatformContext;
@@ -18,6 +25,7 @@ import org.mockito.MockedStatic;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -169,6 +177,67 @@ class Velocity2WikiPageRenderersTest {
         context.put("vcontext", new Object());
         String extracted = extract.render("{velocityV2}[$!request]{velocityV2}", null, null, context);
         assertEquals("[]", velocity14(extracted));
+    }
+
+    @Test
+    void regionsSeePageParametersOfVelocity14() {
+        PageParameters pageParameters = spy(new PageParameters());
+        doAnswer(invocation -> pageParameters.put("color", "red")).when(pageParameters).processParameter("{parameter:color|value=red}", null);
+        VelocityContext velocity14Context = new VelocityContext();
+        velocity14Context.put("pageParameters", pageParameters);
+        context.put("vcontext", velocity14Context);
+
+        String extracted = extract.render("{parameter:color|value=red}{velocityV2}$pageParameters.keySet()-$pageParameters.color{velocityV2}", null, null, context);
+        assertEquals("{parameter:color|value=red}[color]-red", velocity14(extracted));
+    }
+
+    @Test
+    void eachParameterMacroIsProcessed() {
+        PageParameters pageParameters = mock(PageParameters.class);
+        doThrow(new IllegalStateException("broken")).when(pageParameters).processParameter("{parameter}", "elibrary");
+        Map<String, Object> variables = new HashMap<>(Map.of("pageParameters", pageParameters));
+
+        Velocity2WikiPageExtractRenderer.processPageParameters("{parameter} {parameter:a|value=1}\n{parameter:b|type=string|value=x}", "elibrary", variables);
+        verify(pageParameters).processParameter("{parameter}", "elibrary");
+        verify(pageParameters).processParameter("{parameter:a|value=1}", "elibrary");
+        verify(pageParameters).processParameter("{parameter:b|type=string|value=x}", "elibrary");
+
+        verifyNoMoreInteractions(pageParameters);
+        assertDoesNotThrow(() -> Velocity2WikiPageExtractRenderer.processPageParameters("{parameter:c|value=1}", "elibrary", Map.of("pageParameters", "not parameters")));
+    }
+
+    @Test
+    void regionsRenderWithOldWikiBuilderTarget() {
+        HtmlBuilderTarget target = mock(HtmlBuilderTarget.class);
+        Object probe = new Object() {
+            @Override
+            public String toString() {
+                return String.valueOf(RendererBase.getTarget() == target);
+            }
+        };
+        when(wikiService.getWikiRenderingContextMap()).thenReturn(Map.of("probe", probe));
+        UiContext uiContext = mock(UiContext.class);
+        @SuppressWarnings("unchecked")
+        HtmlBuilderTargetSelector<HtmlFragmentBuilder> selector = mock(HtmlBuilderTargetSelector.class);
+        HtmlFragmentBuilder builder = mock(HtmlFragmentBuilder.class);
+        when(uiContext.createHtmlFragmentBuilderFor()).thenReturn(selector);
+        when(selector.oldWiki()).thenReturn(builder);
+        when(builder.target()).thenReturn(target);
+        try (MockedStatic<ServerUiContext> serverUiContext = mockStatic(ServerUiContext.class)) {
+            serverUiContext.when(ServerUiContext::getInstance).thenReturn(uiContext);
+            String extracted = extract.render("{velocityV2}$probe{velocityV2}", null, null, context);
+            assertEquals("true", velocity14(extracted));
+        }
+        assertNull(RendererBase.getTarget());
+    }
+
+    @Test
+    void regionsRenderWithoutBuilderTarget() {
+        try (MockedStatic<ServerUiContext> serverUiContext = mockStatic(ServerUiContext.class)) {
+            serverUiContext.when(ServerUiContext::getInstance).thenThrow(new IllegalStateException("no UI context"));
+            String extracted = extract.render("{velocityV2}x{velocityV2}", null, null, context);
+            assertEquals("x", velocity14(extracted));
+        }
     }
 
     @Test
