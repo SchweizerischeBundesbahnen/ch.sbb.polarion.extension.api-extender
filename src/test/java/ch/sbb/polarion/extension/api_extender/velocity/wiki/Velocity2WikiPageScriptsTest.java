@@ -4,7 +4,6 @@ import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.XWikiException;
 import com.xpn.xwiki.web.XWikiEngineContext;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -25,11 +24,6 @@ class Velocity2WikiPageScriptsTest {
     private final Velocity2WikiPageScripts scripts = new Velocity2WikiPageScripts(files::get, pages::get);
 
     private final Velocity2WikiPageScripts.Wiki wiki = mock(Velocity2WikiPageScripts.Wiki.class);
-
-    @BeforeAll
-    static void setUpXWiki() {
-        XWikiTestSupport.installLoggerFacade();
-    }
 
     @Test
     void namesWithoutPrefixReadWebappFiles() {

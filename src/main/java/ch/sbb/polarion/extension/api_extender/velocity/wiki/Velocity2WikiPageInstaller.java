@@ -1,11 +1,10 @@
 package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import com.polarion.core.util.logging.Logger;
+import com.polarion.wiki.web.XWikiSecureEngineContext;
 import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.XWikiException;
-import com.xpn.xwiki.api.spi.IXWikiIntegrationUtilityFacade;
-import com.xpn.xwiki.api.spi.provider.XWikiFacadeProvider;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.render.XWikiRenderer;
 import com.xpn.xwiki.web.XWikiEngineContext;
@@ -118,12 +117,7 @@ public final class Velocity2WikiPageInstaller {
      * @return {@code true} if the wiki web application had no XWiki before
      */
     static boolean createMainXWiki() {
-        // Polarion sets the facade while the wiki web application starts, which can be after this check.
-        IXWikiIntegrationUtilityFacade utilityFacade = XWikiFacadeProvider.utilityFacade;
-        if (utilityFacade == null) {
-            return false;
-        }
-        return createMainXWiki(utilityFacade::wrapSecureEngineContext, XWiki::getMainXWiki);
+        return createMainXWiki(XWikiSecureEngineContext::new, XWiki::getMainXWiki);
     }
 
     /**

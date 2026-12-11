@@ -2,7 +2,6 @@ package ch.sbb.polarion.extension.api_extender.velocity.wiki;
 
 import com.xpn.xwiki.XWikiContext;
 import com.xpn.xwiki.XWikiException;
-import com.xpn.xwiki.api.spi.provider.XWikiFacadeProvider;
 import com.xpn.xwiki.render.DefaultXWikiRenderingEngine;
 import com.xpn.xwiki.render.XWikiRenderer;
 import com.xpn.xwiki.web.XWikiEngineContext;
@@ -207,18 +206,6 @@ class Velocity2WikiPageInstallerTest {
         when(wikiContext.getAttribute(Velocity2WikiPageInstaller.XWIKI_ATTRIBUTE)).thenReturn("an XWiki");
         try {
             assertFalse(Velocity2WikiPageInstaller.createMainXWiki(UnaryOperator.identity(), context -> fail("must not create")));
-        } finally {
-            setServletContext(null);
-        }
-    }
-
-    @Test
-    void createMainXWikiWaitsForUtilityFacade() throws ReflectiveOperationException {
-        ServletContext wikiContext = withWikiContext();
-        try {
-            assertNull(XWikiFacadeProvider.utilityFacade);
-            assertFalse(Velocity2WikiPageInstaller.createMainXWiki());
-            verifyNoInteractions(wikiContext);
         } finally {
             setServletContext(null);
         }
