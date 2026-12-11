@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.5.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.4.0...v5.5.0) (2026-12-11)
+
+
+### Features
+
+* add $jsonTool to read object notation and write JSON in Velocity ([a1a057d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/a1a057dd56ece960546614e363ec5268529b849d))
+* read Classic Wiki Pages with #parse("wiki:...") in Velocity 2 regions ([a1a057d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/a1a057dd56ece960546614e363ec5268529b849d))
+
+
+### Bug Fixes
+
+* **deps:** update dependency org.apache.velocity:velocity-engine-core to v2.5 ([a1a057d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/a1a057dd56ece960546614e363ec5268529b849d))
+* give page parameters and the old wiki builder target to Velocity 2 regions of Classic Wiki Pages ([a1a057d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/a1a057dd56ece960546614e363ec5268529b849d))
+* render Velocity 2 regions on the first Classic Wiki request ([a1a057d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/a1a057dd56ece960546614e363ec5268529b849d))
+
 ## [5.4.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.3.0...v5.4.0) (2026-12-02)
 
 
