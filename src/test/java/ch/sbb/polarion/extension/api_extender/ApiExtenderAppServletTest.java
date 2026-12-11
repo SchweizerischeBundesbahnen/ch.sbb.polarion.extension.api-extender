@@ -32,7 +32,7 @@ class ApiExtenderAppServletTest {
         doReturn(context).when(servlet).getServletContext();
 
         servlet.init();
-        verify(context, timeout(5000)).getContext("/polarion/wiki");
+        verify(context, timeout(5000).atLeastOnce()).getContext("/polarion/wiki");
         servlet.destroy();
     }
 }

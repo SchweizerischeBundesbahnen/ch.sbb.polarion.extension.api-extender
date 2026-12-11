@@ -79,6 +79,10 @@ The region gets these variables:
 - In LiveDoc documents: `$document`, the document as `IModule`.
 - In Classic Wiki Pages: `$page` and `$doc`, the same objects as in Velocity v1.4.
 
+In a Classic Wiki Page, `$pageParameters` holds the values of all `{parameter:...}` macros of the page, also of the macros below the region.
+Velocity v1.4 gets the same object, so on a page with regions it also sees the macros below.
+In a Classic Wiki Page, a Polarion renderer prints its HTML, the same as in Velocity v1.4, for example `$transaction.workItems().getBy().ids('elibrary', 'EL-1').render()`.
+
 All regions of a LiveDoc document share one context, in the order of the blocks.
 All regions of a Classic Wiki Page share one context. An included page has its own context.
 
@@ -100,11 +104,10 @@ The same applies to the regions in the Polarion Script widgets.
 > - Do not put a region in a single-quoted Velocity v1.4 string. Velocity v1.4 does not insert the output there.
 > - A `#macro` is available only inside the region that defines it.
 > - The Polarion global macros are not available.
-> - `#parse` and `#include` read only the files of the wiki web application. See [`#parse` and `#include`](#parse-and-include).
+> - `#parse` and `#include` read the files of the wiki web application and, with the prefix `wiki:`, Classic Wiki Pages. See [`#parse` and `#include`](#parse-and-include).
 > - Reflection is blocked, the same as in the Velocity 2 widgets.
 > - A script error shows the message `Velocity 2 error: ...` in place of the region. The Polarion log contains the error and the script.
 > - Without this extension, Polarion renders the region with Velocity v1.4.
-> - Classic Wiki Pages support regions within 10 seconds after the first wiki page opens after a Polarion start, and after a reset of the wiki cache. Until then, Velocity v1.4 renders the regions.
 
 ## Velocity 2 regions in the Polarion Script widgets
 
@@ -179,7 +182,7 @@ The files come from the same place as in Velocity v1.4:
 | Place                                                                                       | Files                                                                                                                          |
 |---------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
 | Velocity 2 script widgets, regions in Polarion Script widgets, regions in widget queries    | `.polarion/pages/scripts/velocity` of the project, then `.polarion/pages/scripts/velocity` of the repository root.             |
-| Regions in LiveDoc documents and Classic Wiki Pages                                         | The files of the wiki web application on the server, for example `/templates/macros.vm`.                                      |
+| Regions in LiveDoc documents and Classic Wiki Pages                                         | The files of the wiki web application on the server, for example `/templates/macros.vm`. With the prefix `wiki:`, a [Classic Wiki Page](#classic-wiki-pages). |
 
 The [`render` tool](VELOCITY_TOOLS.md#render) does not know the page, so in LiveReport Pages it reads only the scripts of the repository root.
 
@@ -206,6 +209,54 @@ Use them in a `Script - Block Velocity V2` widget:
 > - A page in a baseline reads the files at the revision of the baseline, the same as Velocity v1.4.
 > - The file must use the Velocity 2 syntax. Velocity v1.4 files usually work, but see the [Velocity 2.0 upgrade notes](https://velocity.apache.org/engine/2.0/upgrading.html).
 > - The macros of a parsed file are available in the regions which follow in the same context, but not in Velocity v1.4.
+
+### Classic Wiki Pages
+
+In regions of LiveDoc documents and Classic Wiki Pages, a name with the prefix `wiki:` reads a Classic Wiki Page.
+Use it for macro libraries which you edit in Polarion:
+
+```velocity
+{velocityV2}
+#parse("wiki:Testing.UiLibrary")
+#uiPageHeader("Open comments")
+{velocityV2}
+```
+
+- `#parse` renders the Velocity 2 code of the page. `#include` inserts this code as text.
+- If the page has `{velocityV2}` regions, the code is the content of these regions, joined with line breaks.
+  The rest of the page is not used, for example a `{code}` block with usage examples.
+- If the page has no regions, the code is the whole page content.
+- Wiki markup in the code stays, for example `{pre}`. It applies to the output, the same as on the page itself.
+- In a baseline, the page is read at the revision of the baseline, the same as the page which the user opened.
+
+| Name                                                | Page                                                                                  |
+|-----------------------------------------------------|---------------------------------------------------------------------------------------|
+| `wiki:Testing.UiLibrary`                            | Page `UiLibrary` in the space `Testing` of the project of the page which the user opened. |
+| `wiki:project/sbb_library/page/ui-library/ui-page`  | Page `ui-page` in the space `ui-library` of the project `sbb_library`.                 |
+| `wiki:UiLibrary`                                    | Page `UiLibrary` in the space of the page which the user opened.                      |
+
+A library page can parse other library pages itself.
+The parsed code renders in the context of the page which the user opened, so `$doc`, `$page` and the other variables are those of this page.
+Use this to show text only when the library page is opened on its own:
+
+```velocity
+{pre}
+{velocityV2}
+#parse("wiki:project/sbb_library/page/ui-library/ui-helpers")
+#if($doc.name == "ui-page")
+<p>UI library: page headers and helpers.</p>
+#end
+#macro(uiPageHeader $title)<h3>$title</h3>#end
+{velocityV2}
+{/pre}
+```
+
+> [!IMPORTANT]
+> Limitations:
+> - A short name, for example `wiki:UiLibrary` or `wiki:Testing.UiLibrary`, gets the space or the project of the page which the user opened, also inside a library page. Use the full name `wiki:project/<project>/page/<space>/<page>` in library pages.
+> - Velocity stops nested `#parse` calls after 10 levels, the region included. A page which parses itself does not hang and shows no error.
+> - The extension reads the page as the current user. A page which the user may not view, or which does not exist, gives `Unable to find resource`.
+> - Velocity 2 script widgets, regions in Polarion Script widgets, regions in widget queries and the [`render` tool](VELOCITY_TOOLS.md#render) do not read Classic Wiki Pages.
 
 ## Hints in the user interface
 

@@ -35,7 +35,7 @@ The extension should be copied to `<polarion_home>/polarion/extensions/ch.sbb.po
 | [Quick start](QUICK_START.md) | From the download to a working extension |
 | [User guide](USER_GUIDE.md) | Project custom fields, global records and who may write them |
 | [REST API](REST_API.md) | Reading and writing the values from a script |
-| [Velocity tools](VELOCITY_TOOLS.md) | `$collectionsTool`, `$regexTool` and Apache Velocity Tools 3 as `$velocityToolsV3` |
+| [Velocity tools](VELOCITY_TOOLS.md) | `$collectionsTool`, `$regexTool`, `$jsonTool` and Apache Velocity Tools 3 as `$velocityToolsV3` |
 | [Velocity 2](VELOCITY_2.md) | Velocity Engine 2.4.1 in widgets, LiveDoc documents and Classic Wiki Pages |
 
 The same pages are available in Polarion: Administration ➙ API Extender ➙ Documentation.

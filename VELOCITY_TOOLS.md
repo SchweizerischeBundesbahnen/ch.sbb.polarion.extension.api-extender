@@ -7,6 +7,7 @@ blocks) and Classic Wiki Pages:
 |--------------------|------------------------------------------------------|
 | `$collectionsTool` | Sorts maps and wraps lists of Polarion objects.      |
 | `$regexTool`       | Finds the matches of a regular expression in a text. |
+| `$jsonTool`        | Reads hand-written object notation, writes JSON.     |
 | `$velocityToolsV3` | The generic tools of Apache Velocity Tools 3.1.      |
 
 `$customFieldsProject` and `$globalRecords`, which read and write project custom fields and global records, are
@@ -58,6 +59,52 @@ A regular expression without groups gives empty arrays, so add a group to get th
 `\d+`.
 
 The same search is available in the [REST API](REST_API.md#regex-tool).
+
+## JSON tool
+
+`parse(text)` reads JSON and also the looser notation people write by hand:
+
+- keys without quotes
+- strings in single quotes
+- a comma after the last element
+- `//` and `/* */` comments
+
+The result is a plain Java value: a map (`LinkedHashMap`, in the order of the text), a list (`ArrayList`), a string,
+a number, `true` or `false`.
+So `putAll`, `get` and `#foreach` work on it directly.
+
+`toJson(value)` writes a value as strict JSON, which JavaScript reads with `JSON.parse`.
+The value can be a map with string keys, a list, an array, a string, a number, a boolean or `null`, also nested.
+`<`, `>` and `&` are written as `\u003C`, `\u003E` and `\u0026`, so the result is safe in a `<script>` element.
+
+For example, a macro that takes its settings as one string, adds defaults and passes the result to JavaScript:
+
+```velocity
+#macro(userSelect $id $settings)
+    #set($props = $jsonTool.parse("{ placeholder: 'Everyone', required: false }"))
+    #set($custom = false)
+    #set($custom = $jsonTool.parse($settings))
+    #if($custom)#set($void = $props.putAll($custom))#end
+    <label for="$id">$props.label</label>
+    <script>
+        const props = $jsonTool.toJson($props);
+    </script>
+#end
+
+#userSelect("assignee" "{ label: 'Assignee', required: true, }")
+```
+
+The script gets `{"placeholder":"Everyone","required":true,"label":"Assignee"}`.
+
+> [!NOTE]
+> Velocity has no `try`/`catch`, so the methods do not throw.
+> `parse` returns `null` when the text is not valid, and `toJson` returns `null` for an object of another type, for example a work item.
+> Both write the reason to the Polarion log.
+> Check the result with `#if` where the input can be wrong: `$props.putAll(null)` throws and stops the whole script.
+> In Velocity 1.4, `#set` with `null` keeps the old value, so set the variable to `false` first, as in the example.
+
+`$velocityToolsV3.json` is different: it reads only strict JSON and returns a `JsonTool` object instead of a map,
+see [json](#json).
 
 ## Velocity Tools 3
 
@@ -180,6 +227,8 @@ Compared to Tools 2.0: JsonTool is new in Tools 3.
 > [!NOTE]
 > Only `parse` is available. `fetch`, `read` and the other methods that load JSON from a URL or a resource return `null`.
 > This prevents scripts from sending requests from the Polarion server.
+
+To read hand-written object notation or to write JSON, use the [JSON tool](#json-tool).
 
 ### link
 
