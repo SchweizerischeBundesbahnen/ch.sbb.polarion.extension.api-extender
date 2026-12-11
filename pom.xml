@@ -80,6 +80,7 @@
         <osgi-resource.version>1.0.1</osgi-resource.version>
         <ecs.version>1.4.2</ecs.version>
         <httpclient.version>4.5.14</httpclient.version>
+        <oro.version>2.0.8</oro.version>
     </properties>
 
     <dependencies>
@@ -160,6 +161,13 @@
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpclient</artifactId>
             <version>${httpclient.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mockito needs it to mock PageParameters. The version is that of Polarion. -->
+        <dependency>
+            <groupId>oro</groupId>
+            <artifactId>oro</artifactId>
+            <version>${oro.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
