@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.0...v6.0.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency eslint-config-prettier to v10.2.0 ([1761bcd](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/1761bcda446187fcc14abd0e027d417ef26ff785))
+* **deps:** update dependency node-html-parser to v9.0.17 ([f197f6a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/f197f6a8f27e801d2b000601852b5b9c20f6088f))
+* **deps:** update dependency vite to v8.4.2 ([fc89623](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/fc896235af52134938b68dfa4c9da588d86ab413))
+
 ## [6.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.4.0...v6.0.0) (2026-12-11)
 
 
