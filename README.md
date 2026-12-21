@@ -15,7 +15,7 @@ This Polarion extension provides additional functionality which is not implement
 
 - Custom fields for projects and global records for the whole repository, readable and writable from Velocity scripts and the REST API.
 - Helper tools and Apache Velocity Tools 3 for Velocity scripts.
-- Velocity Engine 2.4.1 for scripts of Live Report Pages, LiveDoc documents and Classic Wiki Pages (experimental).
+- Velocity Engine 2.5 for scripts of Live Report Pages, LiveDoc documents and Classic Wiki Pages (experimental).
 
 > [!IMPORTANT]
 > Starting from version 2.0.0 only latest version of Polarion is supported.
@@ -36,7 +36,7 @@ The extension should be copied to `<polarion_home>/polarion/extensions/ch.sbb.po
 | [User guide](USER_GUIDE.md) | Project custom fields, global records and who may write them |
 | [REST API](REST_API.md) | Reading and writing the values from a script |
 | [Velocity tools](VELOCITY_TOOLS.md) | `$collectionsTool`, `$regexTool`, `$jsonTool` and Apache Velocity Tools 3 as `$velocityToolsV3` |
-| [Velocity 2](VELOCITY_2.md) | Velocity Engine 2.4.1 in widgets, LiveDoc documents and Classic Wiki Pages |
+| [Velocity 2](VELOCITY_2.md) | Velocity Engine 2.5 in widgets, LiveDoc documents and Classic Wiki Pages |
 
 The same pages are available in Polarion: Administration ➙ API Extender ➙ Documentation.
 

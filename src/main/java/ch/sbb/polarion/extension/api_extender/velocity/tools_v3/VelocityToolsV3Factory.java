@@ -1,6 +1,7 @@
 package ch.sbb.polarion.extension.api_extender.velocity.tools_v3;
 
 import ch.sbb.polarion.extension.generic.util.BundleJarsPrioritizingRunnable;
+import org.apache.velocity.tools.ToolContext;
 import org.apache.velocity.tools.generic.CollectionTool;
 import org.apache.velocity.tools.generic.ComparisonDateTool;
 import org.apache.velocity.tools.generic.DisplayTool;
@@ -11,6 +12,7 @@ import org.apache.velocity.tools.generic.MathTool;
 import org.apache.velocity.tools.generic.NumberTool;
 import org.apache.velocity.tools.generic.SafeConfig;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -29,6 +31,13 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
     public static final String PARAM_RESOURCES = "resources";
     public static final String RESULT_TOOL = "tool";
     public static final String RENDER_TOOL = "render";
+
+    // A script cannot set the server locale, so text such as '2.5' must not be parsed with it.
+    // In German, the dot is a thousands mark and '2.5' becomes 25.
+    private static final Map<String, Map<String, Object>> CONFIGS = Map.of(
+            "math", Map.of(ToolContext.LOCALE_KEY, Locale.ROOT),
+            "number", Map.of(ToolContext.LOCALE_KEY, Locale.ROOT)
+    );
 
     // Keys must match VelocityToolsV3.TOOL_NAMES.
     // ContextTool needs the running page context, which Velocity v1.4 never gives to a tool.
@@ -64,7 +73,7 @@ public class VelocityToolsV3Factory implements BundleJarsPrioritizingRunnable {
         SafeConfig tool = RENDER_TOOL.equals(name)
                 ? new SandboxedRenderTool((UnaryOperator<String>) params.get(PARAM_RESOURCES))
                 : supplier.get();
-        tool.configure(Map.of());
+        tool.configure(CONFIGS.getOrDefault(name, Map.of()));
         return Map.of(RESULT_TOOL, tool);
     }
 }

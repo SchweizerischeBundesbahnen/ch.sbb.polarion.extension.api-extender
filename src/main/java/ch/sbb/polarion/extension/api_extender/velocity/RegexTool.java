@@ -16,7 +16,7 @@ public class RegexTool {
      *
      * @param regex regular expression pattern to search for matches in the text
      * @param text  input text
-     * @return a map where the key is the match index and the value is an array of strings representing the groups extracted from the respective match; an empty map is returned if no matches are found
+     * @return a map where the key is the match index and the value is an array of the whole match followed by every capturing group of the respective match; an empty map is returned if no matches are found
      */
     @NotNull
     public Map<Integer, String[]> findMatches(@NotNull String regex, @NotNull String text) {
@@ -27,8 +27,8 @@ public class RegexTool {
         int matchIndex = 0;
         while (matcher.find()) {
             int groupCount = matcher.groupCount();
-            String[] groups = new String[groupCount];
-            for (int i = 0; i < groupCount; i++) {
+            String[] groups = new String[groupCount + 1];
+            for (int i = 0; i <= groupCount; i++) {
                 groups[i] = matcher.group(i);
             }
             matches.put(matchIndex, groups);

@@ -52,11 +52,10 @@ strings.
 #end
 ```
 
-The array of a match has one element per capturing group of the regular expression. The first element is the whole
-match, the next elements are the groups from the first on, and the last group is left out. In the example above,
-the array of the first match is `23-10-2025`, `23`, `10`: the year is missing.
-A regular expression without groups gives empty arrays, so add a group to get the matched text: `(\d+)` instead of
-`\d+`.
+The first element of the array is the whole match. The next elements are the capturing groups in their order.
+In the example above, the array of the first match is `23-10-2025`, `23`, `10`, `2025`.
+A regular expression without groups gives arrays with the whole match only.
+A group that takes no part in the match is `null`.
 
 The same search is available in the [REST API](REST_API.md#regex-tool).
 
@@ -311,9 +310,14 @@ $velocityToolsV3.number.toNumber('42')
 Compared to Tools 2.0: the methods are the same.
 Tools 3 moves the number parsing and formatting of the deprecated ConversionTool into NumberTool.
 
+> [!NOTE]
+> `math` and `number` use `Locale.ROOT`, not the server locale.
+> The dot is the decimal mark on every server: `toNumber('2.5')` gives `2.5`, also on a server with German locale.
+> For a locale-specific format, use the `number` methods that take a `Locale` argument.
+
 ### render
 
-`render` evaluates a template string with Velocity Engine 2.4.1, which is part of this extension.
+`render` evaluates a template string with Velocity Engine 2.5, which is part of this extension.
 It is a replacement for the [RenderTool](https://velocity.apache.org/tools/3.1/apidocs/org/apache/velocity/tools/generic/RenderTool.html) of Velocity Tools 3.
 The RenderTool needs a Velocity 2 context, and Polarion scripts cannot give one.
 
