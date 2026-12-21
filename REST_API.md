@@ -97,7 +97,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```
 
 ```json
-{"0": ["23-10-2025", "23", "10"], "1": ["01-12-2024", "01", "12"]}
+{"0": ["23-10-2025", "23", "10", "2025"], "1": ["01-12-2024", "01", "12", "2024"]}
 ```
 
 The keys are the numbers of the matches. For the content of the arrays see
