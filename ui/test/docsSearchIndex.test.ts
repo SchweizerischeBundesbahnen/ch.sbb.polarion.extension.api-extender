@@ -89,7 +89,7 @@ describe.skipIf(RECORDS.length === 0)('generated documentation search index', ()
   it('indexes the h3 subsections of the Velocity tools', () => {
     const velocityTools = RECORDS.filter((r) => r.doc === 'velocity-tools');
     expect(velocityTools.find((r) => r.anchor === 'collection')?.text).toContain('CollectionTool');
-    expect(velocityTools.find((r) => r.anchor === 'render')?.text).toContain('Velocity Engine 2.4.1');
+    expect(velocityTools.find((r) => r.anchor === 'render')?.text).toContain('Velocity Engine 2.5');
   });
 
   it('carries the text of code blocks', () => {

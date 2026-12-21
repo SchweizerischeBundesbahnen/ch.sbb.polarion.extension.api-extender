@@ -3,7 +3,7 @@
 > [!WARNING]
 > Experimental. Use the Velocity 2 widgets and the `{velocityV2}` regions at your own risk.
 
-Polarion renders Velocity scripts with Velocity Engine 1.4. The extension adds Velocity Engine 2.4.1, which a script
+Polarion renders Velocity scripts with Velocity Engine 1.4. The extension adds Velocity Engine 2.5, which a script
 can use in these places:
 
 | Place                                              | How                                                                                             |
@@ -25,8 +25,8 @@ Velocity 2 adds syntax which Velocity v1.4 does not have, for example:
 
 ## Script widgets with Velocity 2
 
-The `Script - Block Velocity V2` and `Script - Inline Velocity V2` widgets of Live Report Pages render a Velocity script with Velocity Engine 2.4.1, which is part of this extension.
-They are the same as the Polarion `Script - Block` and `Script - Inline` widgets, but the script can use the [Velocity 2 syntax](https://velocity.apache.org/engine/2.4.1/user-guide.html).
+The `Script - Block Velocity V2` and `Script - Inline Velocity V2` widgets of Live Report Pages render a Velocity script with Velocity Engine 2.5, which is part of this extension.
+They are the same as the Polarion `Script - Block` and `Script - Inline` widgets, but the script can use the [Velocity 2 syntax](https://velocity.apache.org/engine/2.5/user-guide.html).
 
 Add the widgets from the `Scripting` group of the widget sidebar.
 Like the Polarion widgets, they are restricted widgets.
@@ -114,7 +114,7 @@ The same applies to the regions in the Polarion Script widgets.
 ## Velocity 2 regions in the Polarion Script widgets
 
 The script of the Polarion `Script - Block` and `Script - Inline` widgets can also contain `{velocityV2}` regions.
-The region renders with Velocity Engine 2.4.1, and the rest of the script stays Velocity v1.4.
+The region renders with Velocity Engine 2.5, and the rest of the script stays Velocity v1.4.
 The same applies to every widget with a script parameter, for example `Scripted Chart`.
 
 ```velocity
@@ -141,7 +141,7 @@ All regions render before Velocity v1.4 renders the script, so a region also ren
 ## Velocity 2 regions in widget queries
 
 The "Query" of a widget Data Set parameter can contain `{velocityV2}` regions when "Query Type" is "Lucene + Velocity" or "SQL + Velocity".
-The region renders with Velocity Engine 2.4.1, and the rest of the query stays Velocity v1.4.
+The region renders with Velocity Engine 2.5, and the rest of the query stays Velocity v1.4.
 The same applies to every widget with a Data Set parameter, for example `Separated by - Pie Chart`.
 
 A Lucene query:
