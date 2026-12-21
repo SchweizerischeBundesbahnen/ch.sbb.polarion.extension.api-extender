@@ -22,7 +22,7 @@ steps see the [quick start page](QUICK_START.md); scripts read and write the sam
 | Global records                                | Velocity scripts, REST API                                      | This page                           |
 | `$collectionsTool`, `$regexTool`, `$jsonTool` | Velocity scripts, REST API (`$regexTool`)                       | [Velocity tools](VELOCITY_TOOLS.md) |
 | Apache Velocity Tools 3 as `$velocityToolsV3` | Velocity scripts                                                | [Velocity tools](VELOCITY_TOOLS.md) |
-| Velocity Engine 2.4.1 for scripts             | Live Report Page widgets, LiveDoc documents, Classic Wiki Pages | [Velocity 2](VELOCITY_2.md)         |
+| Velocity Engine 2.5 for scripts               | Live Report Page widgets, LiveDoc documents, Classic Wiki Pages | [Velocity 2](VELOCITY_2.md)         |
 
 The administration has the node `API Extender` with these pages:
 

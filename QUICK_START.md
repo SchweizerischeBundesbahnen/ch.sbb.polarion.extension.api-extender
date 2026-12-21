@@ -27,4 +27,4 @@ From here:
   to read and write them in Velocity scripts.
 - The [REST API](REST_API.md) reads and writes the same values from a script.
 - The [Velocity tools](VELOCITY_TOOLS.md) add helper tools and Apache Velocity Tools 3 to Velocity scripts.
-- [Velocity 2](VELOCITY_2.md) renders scripts of Polarion pages with Velocity Engine 2.4.1.
+- [Velocity 2](VELOCITY_2.md) renders scripts of Polarion pages with Velocity Engine 2.5.
