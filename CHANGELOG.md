@@ -1,5 +1,26 @@
 # Changelog
 
+## [6.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.0...v6.0.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v6.1.2 ([7f1cb9a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/7f1cb9aef134d893c97bef1f6b22f06d4ad6e4d0))
+* **deps:** update dependency @trivago/prettier-plugin-sort-imports to v7 ([#209](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/209)) ([3d6c5af](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/3d6c5af98cf68c24c8555da2cea75c32b6aa2edc))
+* **deps:** update dependency @types/react to v19.3.4 ([eb4c898](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/eb4c898d416dea2505a0c9a220c341e7a12c01c7))
+* **deps:** update dependency eslint to v10.17.0 ([364d2c8](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/364d2c866b1fe75dd27432ee6e543256aacc54de))
+* **deps:** update dependency eslint-config-prettier to v10.2.0 ([1761bcd](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/1761bcda446187fcc14abd0e027d417ef26ff785))
+* **deps:** update dependency node-html-parser to v9.0.17 ([f197f6a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/f197f6a8f27e801d2b000601852b5b9c20f6088f))
+* **deps:** update dependency node-html-parser to v9.0.20 ([de89747](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/de89747f9259dd6eea8c64ff0a04725f9c753b62))
+* **deps:** update dependency node-html-parser to v9.0.21 ([572f073](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/572f0732ca139d545d6fd780f0ffd86cf45f2ab7))
+* **deps:** update dependency node-html-parser to v9.0.22 ([bb184ab](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/bb184ab09ce98efc818732fd1f3abb0f354155f3))
+* **deps:** update dependency prettier to v3.10.3 ([5137605](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/51376058dd88b561b463f4c12682cca7b71a8199))
+* **deps:** update dependency typescript-eslint to v8.76.0 ([8a6fb9b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/8a6fb9b2268ea1a822361f294ec7fb7efe60e0fa))
+* **deps:** update dependency vite to v8.4.2 ([fc89623](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/fc896235af52134938b68dfa4c9da588d86ab413))
+* **deps:** update dependency vite to v8.4.4 ([8c7a563](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/8c7a563a4d2d223553600cf4188486250e43b314))
+* read the dot as decimal mark in $velocityToolsV3 math and number ([#214](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/214)) ([60c8529](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/60c8529ff063ab0b7513979b63260a5ec226a4b4)), refs [#211](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/211)
+* return the last group of each match in $regexTool.findMatches ([#213](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/213)) ([971b5d6](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/971b5d67f2c161d28f502c52ff349d3495dd0ab4)), refs [#212](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/212)
+
 ## [6.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.4.0...v6.0.0) (2026-12-11)
 
 
