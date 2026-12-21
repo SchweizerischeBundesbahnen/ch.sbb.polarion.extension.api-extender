@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.5.0...v5.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* read the dot as decimal mark in $velocityToolsV3 math and number ([79298b5](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/79298b544ff6c0f63e98bf4266dd652d7b28ba12))
+* return the last group of each match in $regexTool.findMatches ([79298b5](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/79298b544ff6c0f63e98bf4266dd652d7b28ba12))
+
 ## [5.5.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v5.4.0...v5.5.0) (2026-12-11)
 
 
