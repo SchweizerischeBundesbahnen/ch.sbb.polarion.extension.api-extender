@@ -52,11 +52,10 @@ strings.
 #end
 ```
 
-The array of a match has one element per capturing group of the regular expression. The first element is the whole
-match, the next elements are the groups from the first on, and the last group is left out. In the example above,
-the array of the first match is `23-10-2025`, `23`, `10`: the year is missing.
-A regular expression without groups gives empty arrays, so add a group to get the matched text: `(\d+)` instead of
-`\d+`.
+The first element of the array is the whole match. The next elements are the capturing groups in their order.
+In the example above, the array of the first match is `23-10-2025`, `23`, `10`, `2025`.
+A regular expression without groups gives arrays with the whole match only.
+A group that takes no part in the match is `null`.
 
 The same search is available in the [REST API](REST_API.md#regex-tool).
 
