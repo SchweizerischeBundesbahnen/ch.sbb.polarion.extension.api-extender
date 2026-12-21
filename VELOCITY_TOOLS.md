@@ -317,7 +317,7 @@ Tools 3 moves the number parsing and formatting of the deprecated ConversionTool
 
 ### render
 
-`render` evaluates a template string with Velocity Engine 2.4.1, which is part of this extension.
+`render` evaluates a template string with Velocity Engine 2.5, which is part of this extension.
 It is a replacement for the [RenderTool](https://velocity.apache.org/tools/3.1/apidocs/org/apache/velocity/tools/generic/RenderTool.html) of Velocity Tools 3.
 The RenderTool needs a Velocity 2 context, and Polarion scripts cannot give one.
 

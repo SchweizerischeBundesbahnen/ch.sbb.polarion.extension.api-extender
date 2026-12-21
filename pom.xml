@@ -115,7 +115,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Velocity Tools 3.1 brings 3.10, engine 2.4.1 is built against 3.17.0. -->
+        <!-- Velocity Tools 3.1 brings 3.10, engine 2.5 is built against 3.20.0. -->
         <!-- Polarion ships the same version as the bundle org.objectweb.asm. -->
         <dependency>
             <groupId>org.ow2.asm</groupId>
