@@ -84,7 +84,7 @@
         tooltip.innerHTML = '<div style="margin-bottom: 6px;">'
             + '<b style="background: #d32f2f; color: #fff; padding: 0 4px; border-radius: 2px;">Experimental</b>'
             + ' Use this feature at your own risk.</div>'
-            + `You can use <b>Velocity v2.4.1</b> features: wrap a part of the ${options.scope} in `
+            + `You can use <b>Velocity v2.5</b> features: wrap a part of the ${options.scope} in `
             + '<code style="background: #fff; padding: 0 3px; border-radius: 2px;">{velocityV2}</code> markers, for example:';
 
         const example = doc.createElement('div');
