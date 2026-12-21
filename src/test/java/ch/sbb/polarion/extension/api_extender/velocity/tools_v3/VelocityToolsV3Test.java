@@ -10,6 +10,7 @@ import org.apache.velocity.tools.generic.JsonTool;
 import org.apache.velocity.tools.generic.LinkTool;
 import org.apache.velocity.tools.generic.LoopTool;
 import org.apache.velocity.tools.generic.MathTool;
+import org.apache.velocity.tools.generic.NumberTool;
 import org.apache.velocity.tools.generic.XmlTool;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
@@ -66,6 +68,18 @@ class VelocityToolsV3Test {
     @Test
     void requestScopedToolIsNew() {
         assertNotSame(velocityToolsV3.get("json"), velocityToolsV3.get("json"));
+    }
+
+    @Test
+    void numberAndMathReadTheDotAsDecimalMarkInEveryServerLocale() {
+        VelocityToolsV3Factory factory = new VelocityToolsV3Factory();
+        NumberTool number = (NumberTool) factory.run(Map.of(VelocityToolsV3Factory.PARAM_TOOL, "number")).get(VelocityToolsV3Factory.RESULT_TOOL);
+        MathTool math = (MathTool) factory.run(Map.of(VelocityToolsV3Factory.PARAM_TOOL, "math")).get(VelocityToolsV3Factory.RESULT_TOOL);
+
+        assertEquals(Locale.ROOT, number.getLocale());
+        assertEquals(Locale.ROOT, math.getLocale());
+        assertEquals(2.5, number.toNumber("2.5").doubleValue());
+        assertEquals(3.0, math.mul(2, "1.5"));
     }
 
     @Test

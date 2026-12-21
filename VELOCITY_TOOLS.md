@@ -310,6 +310,11 @@ $velocityToolsV3.number.toNumber('42')
 Compared to Tools 2.0: the methods are the same.
 Tools 3 moves the number parsing and formatting of the deprecated ConversionTool into NumberTool.
 
+> [!NOTE]
+> `math` and `number` use `Locale.ROOT`, not the server locale.
+> The dot is the decimal mark on every server: `toNumber('2.5')` gives `2.5`, also on a server with German locale.
+> For a locale-specific format, use the `number` methods that take a `Locale` argument.
+
 ### render
 
 `render` evaluates a template string with Velocity Engine 2.4.1, which is part of this extension.
