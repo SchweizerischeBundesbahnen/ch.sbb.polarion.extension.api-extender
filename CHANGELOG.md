@@ -1,5 +1,15 @@
 # Changelog
 
+## [6.0.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.1...v6.0.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([4acda87](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/4acda879792af3ebabdfff3c9e838b55d967effb))
+* **deps:** update dependency globals to v17.15.1 ([91a7f9f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/91a7f9f7b4341e648d9c84cabbaf2aafbd9832bd))
+* **deps:** update dependency playwright to v1.66.0 ([#210](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/210)) ([81146d0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/81146d066b5c1521ed1e49c93c12f1996255d36d))
+* **deps:** update dependency vite to v8.4.5 ([cbd4a14](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/cbd4a14ae04139c2cfed6e4774440b40a5b0707f))
+
 ## [6.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.0...v6.0.1) (2026-12-21)
 
 
