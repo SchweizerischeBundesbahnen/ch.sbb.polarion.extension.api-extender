@@ -29,3 +29,27 @@
   color: #666;
   font-size: 12px;
 }
+
+/* ---- Appearance ---- */
+
+/* The fieldset disables the options while a project inherits them. It draws no frame. */
+.appearance-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.appearance-options:disabled {
+  opacity: 0.5;
+}
+
+/* One option per line. A shorter selector loses to the checkbox labels of react-sbb-polarion,
+   which are laid out side by side. */
+.standard-admin-page .appearance-page label:has(input[type='checkbox']) {
+  display: flex;
+  width: fit-content;
+  margin: 4px 0;
+}
+.standard-admin-page .appearance-page label.appearance-inherit:has(input[type='checkbox']) {
+  margin-bottom: 10px;
+  font-weight: 600;
+}

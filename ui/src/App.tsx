@@ -27,10 +27,10 @@ const docsConfig = buildDocsConfig({
 /**
  * Top-level feature router. There is a single index.html / bundle; the page to show is chosen from the
  * `feature` query parameter, which is what hivemodule.xml points its extenders at: `?feature=about`,
- * `?feature=project-custom-fields`, `?feature=global-records` and the documentation articles of
- * `src/docs/docs.config.json` (`?feature=quick-start` and the others).
+ * `?feature=project-custom-fields`, `?feature=global-records`, `?feature=appearance` and the documentation
+ * articles of `src/docs/docs.config.json` (`?feature=quick-start` and the others).
  *
- * The two settings features are the same page over two different named settings - the JSP they replace
+ * The two authorization features are the same page over two different named settings - the JSP they replace
  * was one file opened twice with a `settings_name` parameter. Giving each its own feature id keeps the
  * ids aligned with the extender ids and keeps the setting out of the URL.
  *

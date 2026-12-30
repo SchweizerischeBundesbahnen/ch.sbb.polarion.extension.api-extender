@@ -7,6 +7,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const uiDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(uiDir, '..');
 
 // Which inner npm script to run in the container (default: test).
 const script = process.argv[2] || 'test';
@@ -34,13 +35,14 @@ const args = [
   // anywhere else they skip instead of failing on the host's font metrics.
   '-e',
   'PIXEL_REFERENCES=1',
+  // The whole repository, not just ui/: PageBreakPaperSize.test.ts reads the page script from src/main/resources.
   '-v',
-  `${uiDir}:/work`,
+  `${repoRoot}:/work`,
   // Shadow node_modules so the container's Linux install does not overwrite host binaries.
   '-v',
-  '/work/node_modules',
+  '/work/ui/node_modules',
   '-w',
-  '/work',
+  '/work/ui',
   image,
   'bash',
   '-c',

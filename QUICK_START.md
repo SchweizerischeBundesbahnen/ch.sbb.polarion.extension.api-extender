@@ -24,7 +24,7 @@ configuration is necessary to start.
 From here:
 
 - The [user guide](USER_GUIDE.md) explains project custom fields and global records, who may write them and how
-  to read and write them in Velocity scripts.
+  to read and write them in Velocity scripts. It also explains the paper size of page breaks, which is off by default.
 - The [REST API](REST_API.md) reads and writes the same values from a script.
 - The [Velocity tools](VELOCITY_TOOLS.md) add helper tools and Apache Velocity Tools 3 to Velocity scripts.
 - [Velocity 2](VELOCITY_2.md) renders scripts of Polarion pages with Velocity Engine 2.5.

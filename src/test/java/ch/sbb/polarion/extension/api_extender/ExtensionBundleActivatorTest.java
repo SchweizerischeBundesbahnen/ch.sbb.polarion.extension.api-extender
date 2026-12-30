@@ -1,6 +1,8 @@
 package ch.sbb.polarion.extension.api_extender;
 
+import ch.sbb.polarion.extension.api_extender.pagebreak.PageBreakWeavingHook;
 import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity2ScriptHook;
+import ch.sbb.polarion.extension.api_extender.velocity.livereport.Velocity2WeavingHook;
 import ch.sbb.polarion.extension.api_extender.velocity.wiki.Velocity2WikiRenderingAccessor;
 import com.polarion.alm.tracker.internal.WikiRenderingProvider;
 import org.junit.jupiter.api.AfterEach;
@@ -37,10 +39,12 @@ class ExtensionBundleActivatorTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void startInstallsVelocity2AndStopRemovesIt() {
+    void startInstallsTheHooksAndStopRemovesThem() {
         BundleContext context = mock(BundleContext.class);
-        ServiceRegistration<WeavingHook> registration = mock(ServiceRegistration.class);
-        when(context.registerService(eq(WeavingHook.class), any(WeavingHook.class), isNull())).thenReturn(registration);
+        ServiceRegistration<WeavingHook> velocity2 = mock(ServiceRegistration.class);
+        ServiceRegistration<WeavingHook> pageBreak = mock(ServiceRegistration.class);
+        when(context.registerService(eq(WeavingHook.class), any(Velocity2WeavingHook.class), isNull())).thenReturn(velocity2);
+        when(context.registerService(eq(WeavingHook.class), any(PageBreakWeavingHook.class), isNull())).thenReturn(pageBreak);
         WikiRenderingProvider.IWikiRenderingAccessor original = mock(WikiRenderingProvider.IWikiRenderingAccessor.class);
         WikiRenderingProvider.wikiRenderingAccessor = original;
         TestActivator activator = new TestActivator();
@@ -51,10 +55,12 @@ class ExtensionBundleActivatorTest {
         assertInstanceOf(Velocity2WikiRenderingAccessor.class, WikiRenderingProvider.wikiRenderingAccessor);
 
         activator.stop(context);
-        verify(registration).unregister();
+        verify(velocity2).unregister();
+        verify(pageBreak).unregister();
         assertSame(original, WikiRenderingProvider.wikiRenderingAccessor);
         assertEquals("unchanged", ((BiFunction<Object, String, String>) System.getProperties().get(Velocity2ScriptHook.PROPERTY)).apply(null, "unchanged"));
 
         assertDoesNotThrow(() -> activator.stop(context));
+        verify(pageBreak).unregister();
     }
 }
