@@ -1,7 +1,7 @@
 # User Guide
 
-How to store your own values in Polarion projects and in the repository, and who may change them. For the first
-steps see the [quick start page](QUICK_START.md); scripts read and write the same values through the
+How to store your own values in Polarion projects and in the repository, who may change them, and how to give the
+sections of a LiveDoc document their own paper size. For the first steps see the [quick start page](QUICK_START.md); scripts read and write the same values through the
 [REST API](REST_API.md).
 
 ## Table of contents
@@ -13,6 +13,10 @@ steps see the [quick start page](QUICK_START.md); scripts read and write the sam
     * [Values in Velocity scripts](#values-in-velocity-scripts)
     * [Writing values from a Live Report Page](#writing-values-from-a-live-report-page)
 * [Who may write](#who-may-write)
+* [Paper size of a page break](#paper-size-of-a-page-break)
+    * [Switching it on](#switching-it-on)
+    * [Setting a paper size](#setting-a-paper-size)
+    * [How the paper size is stored](#how-the-paper-size-is-stored)
 
 ## What the extension adds
 
@@ -23,6 +27,7 @@ steps see the [quick start page](QUICK_START.md); scripts read and write the sam
 | `$collectionsTool`, `$regexTool`, `$jsonTool` | Velocity scripts, REST API (`$regexTool`)                       | [Velocity tools](VELOCITY_TOOLS.md) |
 | Apache Velocity Tools 3 as `$velocityToolsV3` | Velocity scripts                                                | [Velocity tools](VELOCITY_TOOLS.md) |
 | Velocity Engine 2.5 for scripts               | Live Report Page widgets, LiveDoc documents, Classic Wiki Pages | [Velocity 2](VELOCITY_2.md)         |
+| Paper size of a page break                    | LiveDoc editor                                                  | This page                           |
 
 The administration has the node `API Extender` with these pages:
 
@@ -32,6 +37,7 @@ The administration has the node `API Extender` with these pages:
 | `REST API`              | Repository and project | Swagger UI with all [REST endpoints](REST_API.md).                        |
 | `Project Custom Fields` | Repository and project | Roles which may [write project custom fields](#who-may-write).            |
 | `Global Records`        | Repository             | Roles which may [write global records](#who-may-write).                   |
+| `Appearance`            | Repository and project | Switches the [paper size of page breaks](#paper-size-of-a-page-break) on. |
 | `Documentation`         | Repository and project | This documentation.                                                       |
 
 ## Project custom fields
@@ -191,3 +197,58 @@ Select the roles and press `Save`. `Cancel` goes back to the saved state, `Defau
 > [!IMPORTANT]
 > The permission check compares the setting with the **global** roles of the user. A project role selected on the
 > `Project Custom Fields` page, for example `project_admin`, currently does not allow its users to write.
+
+## Paper size of a page break
+
+In a LiveDoc document, Polarion lets a page break change the orientation of the section above it. The extension adds
+the paper size of that section, for example A3 for a section with a wide table.
+
+> [!IMPORTANT]
+> API Extender only stores the paper size in the document. To see an effect, you need an exporter which supports the
+> paper size of page breaks. Polarion itself and exporters without this support ignore it.
+
+### Switching it on
+
+The paper size is off by default. To switch it on, open the `Appearance` page of `API Extender`, select
+`Display "Paper Size" in the context menu of a page break` and press `Save`.
+
+- On the repository level the option applies to every project which has no configuration of its own.
+- On the project level, clear `Use the configuration from the Default Repository` first. The project then has its own
+  configuration. Select the checkbox again and press `Save` to go back to the one of the repository.
+
+A changed option takes effect in the documents opened after that.
+
+> [!IMPORTANT]
+> Restart Polarion after the installation of the extension, as described on the
+> [quick start page](QUICK_START.md#restart-polarion). Before the restart Polarion does not keep the paper sizes when it
+> saves a document.
+
+### Setting a paper size
+
+1. Open the document for editing and click the icon of the page break below the section.
+2. Open `Paper Size` and select a size. `Default` removes the size, and the section gets the paper size of the whole
+   document again.
+3. Save the document.
+
+The grey bar of the page break shows the selected size. The bar is only visible in the editor.
+
+When the option is switched off, the menu and the sizes on the page breaks are no longer visible, but the documents keep
+the sizes.
+
+> [!WARNING]
+> Without the extension, Polarion does not keep the paper sizes: they can be lost when the document is saved.
+
+### How the paper size is stored
+
+The page break has the size in the attribute `data-paper-size`. An exporter reads it from the content of the document:
+
+| Value                                 | Paper size                                     |
+|---------------------------------------|------------------------------------------------|
+| `A5`, `A4`, `A3`                      | ISO A5, A4 and A3                              |
+| `B5`, `B4`                            | ISO B5 and B4                                  |
+| `JIS_B5`, `JIS_B4`                    | JIS B5 and B4, the sizes used in Japan         |
+| `LETTER`, `LEGAL`, `LEDGER`           | US Letter, Legal and Ledger                    |
+| No attribute, or any other value      | The paper size of the whole document           |
+
+The size applies to the section above the page break, the same as the orientation in Polarion's own attribute
+`data-is-landscape`.

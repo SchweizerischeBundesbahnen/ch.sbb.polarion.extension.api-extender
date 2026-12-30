@@ -2,6 +2,7 @@ import { type ComponentType, useMemo } from 'react';
 import { AuthorizationSettings, DocPage, createAuthorizationService } from '@sbb-polarion/react-sbb-polarion';
 import { DOC_ORDER } from './docs/manifest';
 import About from './pages/About';
+import Appearance from './pages/Appearance';
 import useRemote from './services/useRemote';
 
 /**
@@ -111,6 +112,12 @@ export const FEATURES: Feature[] = [
     label: 'Global Records',
     description: 'Configure which global roles may write global records.',
     component: GlobalRecords,
+  },
+  {
+    id: 'appearance',
+    label: 'Appearance',
+    description: 'Switch on additions to the Polarion user interface, such as the paper size of page breaks.',
+    component: Appearance,
   },
   // The documentation site, in manifest reading order (Quick Start, User Guide, REST API, ...).
   ...DOC_FEATURES,

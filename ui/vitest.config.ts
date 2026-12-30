@@ -25,6 +25,8 @@ export default defineConfig({
   // React avoids the dual-React invalid-hook-call; sonner ensures this app's `toast()` and RSP's
   // `Toaster` host share one instance so fired toasts actually render.
   resolve: { dedupe: ['react', 'react-dom', 'sonner'] },
+  // PageBreakPaperSize.test.ts reads the page script from src/main/resources, outside this folder.
+  server: { fs: { allow: ['..'] } },
   // Pre-bundle these so Vite does not discover a new dependency mid-run and reload the browser page
   // (which intermittently fails a test file with "Vitest failed to find the runner"). Matters most on
   // a fresh `npm ci` in Docker where there is no warm dep-optimize cache.

@@ -68,7 +68,8 @@
         <web.app.name>${maven-jar-plugin.Extension-Context}</web.app.name>
 
         <!-- com.polarion.alm.wiki gives the wiki rendering context to Velocity 2 blocks in LiveDocs.
-             org.objectweb.asm weaves the LiveReport script renderer, see Velocity2ScriptWeaver. -->
+             org.objectweb.asm weaves the LiveReport script renderer and the page break of LiveDocs, see Velocity2ScriptWeaver
+             and PageBreakPartWeaver. -->
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common},com.polarion.alm.wiki,org.objectweb.asm</maven-jar-plugin.Require-Bundle>
         <!-- The weaving hook API comes from the Equinox system bundle. -->
         <maven-jar-plugin.Import-Package>org.osgi.framework,org.osgi.framework.hooks.weaving</maven-jar-plugin.Import-Package>
@@ -155,6 +156,13 @@
             <groupId>org.osgi</groupId>
             <artifactId>org.osgi.resource</artifactId>
             <version>${osgi-resource.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- The HTML elements which Polarion renders page breaks with. The version is that of Polarion. -->
+        <dependency>
+            <groupId>com.polarion.thirdparty</groupId>
+            <artifactId>org.jsoup_1.23.2</artifactId>
+            <version>${polarion.version}</version>
             <scope>test</scope>
         </dependency>
         <!-- Mockito needs them to mock XWiki. The versions are those of Polarion. -->

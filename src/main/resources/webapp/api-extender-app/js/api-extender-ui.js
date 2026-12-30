@@ -7,6 +7,8 @@
  * A change in this file needs no Polarion restart: a redeploy and a page reload are enough.
  * Each feature finds its own target elements, because Polarion builds its UI later with GWT.
  * Features also run in same-origin iframes, for example the iframe of a Classic Wiki Page.
+ *
+ * The "Paper Size" menu of page breaks has a script of its own, page-break-paper-size.js, which this one only loads.
  */
 (function () {
     'use strict';
@@ -310,12 +312,19 @@
         return result;
     }
 
+    function loadPageBreakPaperSize() {
+        const script = document.createElement('script');
+        script.src = '/polarion/api-extender-app/ui/js/page-break-paper-size.js';
+        document.head.appendChild(script);
+    }
+
     function start() {
         new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
         applyFeatures();
     }
 
     window.apiExtenderUi = { features };
+    loadPageBreakPaperSize();
     if (document.body) {
         start();
     } else {

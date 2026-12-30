@@ -6,6 +6,7 @@ import ch.sbb.polarion.extension.api_extender.rest.controller.ProjectCustomField
 import ch.sbb.polarion.extension.api_extender.rest.controller.ProjectCustomFieldInternalController;
 import ch.sbb.polarion.extension.api_extender.rest.controller.RegexToolApiController;
 import ch.sbb.polarion.extension.api_extender.rest.controller.RegexToolInternalController;
+import ch.sbb.polarion.extension.api_extender.settings.AppearanceSettings;
 import ch.sbb.polarion.extension.api_extender.settings.GlobalRecordsSettings;
 import ch.sbb.polarion.extension.api_extender.settings.ProjectCustomFieldsSettings;
 import ch.sbb.polarion.extension.generic.rest.GenericRestApplication;
@@ -22,6 +23,7 @@ public class ApiExtenderRestApplication extends GenericRestApplication {
     public ApiExtenderRestApplication() {
         NamedSettingsRegistry.INSTANCE.register(
                 Arrays.asList(
+                        new AppearanceSettings(),
                         new GlobalRecordsSettings(),
                         new ProjectCustomFieldsSettings()
                 )
