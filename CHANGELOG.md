@@ -1,5 +1,20 @@
 # Changelog
 
+## [6.0.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.1...v6.0.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([4acda87](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/4acda879792af3ebabdfff3c9e838b55d967effb))
+* **deps:** update dependency globals to v17.15.1 ([91a7f9f](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/91a7f9f7b4341e648d9c84cabbaf2aafbd9832bd))
+* **deps:** update dependency node-html-parser to v9.0.23 ([76ce52c](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/76ce52c197d9b87a4796d79d04c771beb68e90f4))
+* **deps:** update dependency node-html-parser to v9.0.24 ([bde8666](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/bde8666454495391c574a431214b2db8bfdf0bc9))
+* **deps:** update dependency node-html-parser to v9.0.25 ([83b097a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/83b097a7f8b90f9e4d82ef6a0815b3ce04d3ea98))
+* **deps:** update dependency node-html-parser to v9.1.0 ([0c000ea](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/0c000ea0fd3419ec3d3e07891ba5a59a262de75f))
+* **deps:** update dependency playwright to v1.66.0 ([#210](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/issues/210)) ([81146d0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/81146d066b5c1521ed1e49c93c12f1996255d36d))
+* **deps:** update dependency vite to v8.4.5 ([cbd4a14](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/cbd4a14ae04139c2cfed6e4774440b40a5b0707f))
+* **deps:** update dependency vite to v8.4.6 ([04d6072](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/commit/04d6072bacd9f30bfaff2c7c7464561775b9b217))
+
 ## [6.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.api-extender/compare/v6.0.0...v6.0.1) (2026-12-21)
 
 
